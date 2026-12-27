@@ -7,7 +7,7 @@
 // Rebrickable's publieke catalogus-downloads (geen API-key in de app);
 // zie README en ~/workspace/lego/genereer-catalogus.py /
 // genereer-onderdelen.py om te verversen.
-const APP_VERSIE = "1.2";
+const APP_VERSIE = "1.2.1";
 const SUPABASE_URL = "https://ckxgvhslgofmyylrztpp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gAdpyJCQJK3Zad65WCEhwg_Glq5Xs8T";
 
