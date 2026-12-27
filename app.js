@@ -2,7 +2,10 @@
 // Supabase (project "Vocabulaire", tabel lego_sets) zodra ingelogd.
 // Zelfde patronen als de Recepten-app: offline wachtrij, eerste merge
 // als union, daarna cloud als bron van waarheid.
-const APP_VERSIE = "1.0";
+// Setinfo (naam/stukken/thema/foto) komt uit catalogus.json, gegenereerd
+// uit Rebrickable's publieke catalogus-downloads (geen API-key in de app);
+// zie README en ~/workspace/lego/genereer-catalogus.py om te verversen.
+const APP_VERSIE = "1.1";
 const SUPABASE_URL = "https://ckxgvhslgofmyylrztpp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gAdpyJCQJK3Zad65WCEhwg_Glq5Xs8T";
 
@@ -20,6 +23,14 @@ let filter = "alles"; // alles | bezit | sold
 let sortering = "naam";
 let formulier = null; // null | {id: string|null}  (id null = nieuwe set)
 let verwijderZeker = false;
+let laatsteKaartId = null; // kaart waaruit het formulier geopend werd
+let nummerModus = false;
+let nummerModusIds = []; // momentopname: sets in bezit zonder nummer bij openen
+let nummerResultaten = {}; // id -> {soort, tekst} zichtbaar resultaat per rij
+let scrollVoorModus = 0;
+let catalogus = null;
+let catalogusBelofte = null;
+let teKoopKolomOntbreekt = false; // Supabase-kolom te_koop nog niet toegevoegd
 
 let syncClient = null;
 let syncGebruiker = null;
@@ -72,13 +83,69 @@ function leeftijdGetal(s) {
   const m = String(s.leeftijd || "").match(/\d+/);
   return m ? parseInt(m[0], 10) : 999;
 }
+// Aankoopdatum wordt niet bijgehouden (Lieven, 27-12-2026): veld overal
+// strippen, ook uit oude lokale data, back-ups en de cloud-rij.
+function stripAankoopdatum(s) { if (s) delete s.aankoopdatum; return s; }
+// Statuslogica: in bezit (eventueel te koop) óf SOLD, nooit beide.
+function normaliseerSet(s) {
+  if (!s) return s;
+  stripAankoopdatum(s);
+  s.te_koop = !!s.te_koop && !s.sold;
+  return s;
+}
+function scrollNaar(el, blok) {
+  if (!el) return;
+  try { el.scrollIntoView({ behavior: "smooth", block: blok || "start" }); } catch (e) { /* geen scroll */ }
+}
+function kaartElement(id) {
+  return [...app.querySelectorAll(".kaart")].find((el) => el.dataset.id === String(id)) || null;
+}
+
+/* ---------- Catalogus (setinfo op nummer) ---------- */
+function laadCatalogus() {
+  if (catalogus) return Promise.resolve(catalogus);
+  if (!catalogusBelofte) {
+    catalogusBelofte = fetch("catalogus.json")
+      .then((antwoord) => {
+        if (!antwoord.ok) throw new Error("catalogus " + antwoord.status);
+        return antwoord.json();
+      })
+      .then((data) => { catalogus = data; return data; })
+      .catch((e) => { catalogusBelofte = null; throw e; });
+  }
+  return catalogusBelofte;
+}
+// "75192" vindt variant -1, "75192-1" ook, "0011-2" vindt die variant zelf.
+function catalogusZoek(cat, invoer) {
+  const schoon = String(invoer || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (!schoon || !cat || !cat.sets) return null;
+  let sleutel = null;
+  if (cat.sets[schoon]) sleutel = schoon;
+  else {
+    const basis = schoon.replace(/-\d+$/, "");
+    if (basis !== schoon && cat.sets[basis]) sleutel = basis;
+  }
+  if (!sleutel) return null;
+  const [naam, stukken, themaIndex, fotoPad] = cat.sets[sleutel];
+  return {
+    sleutel, naam: naam || "", stukken: stukken == null ? null : Number(stukken),
+    thema: themaIndex == null ? null : (cat.themas[themaIndex] || null),
+    foto_url: fotoPad ? "https://cdn.rebrickable.com/media/sets/" + fotoPad + ".jpg" : null
+  };
+}
+async function haalSetInfoOp(nummer) {
+  const cat = await laadCatalogus();
+  return catalogusZoek(cat, nummer);
+}
 
 /* ---------- Weergave ---------- */
 function statistieken() {
+  // Te-koop-sets tellen gewoon mee in bezit en stukken; alleen SOLD niet.
   const bezit = sets.filter((s) => !s.sold);
   return {
     bezit: bezit.length,
     stukken: bezit.reduce((som, s) => som + (Number(s.stukken) || 0), 0),
+    teKoop: bezit.filter((s) => s.te_koop).length,
     sold: sets.length - bezit.length
   };
 }
@@ -86,6 +153,7 @@ function zichtbareSets() {
   const q = zoekterm.trim().toLowerCase();
   let lijst = sets.filter((s) => {
     if (filter === "bezit" && s.sold) return false;
+    if (filter === "tekoop" && !(s.te_koop && !s.sold)) return false;
     if (filter === "sold" && !s.sold) return false;
     if (!q) return true;
     return (s.naam || "").toLowerCase().includes(q) ||
@@ -96,8 +164,6 @@ function zichtbareSets() {
   if (sortering === "stukken-hoog") lijst.sort((a, b) => (b.stukken || 0) - (a.stukken || 0) || opNaam(a, b));
   else if (sortering === "stukken-laag") lijst.sort((a, b) => (a.stukken || 0) - (b.stukken || 0) || opNaam(a, b));
   else if (sortering === "leeftijd") lijst.sort((a, b) => leeftijdGetal(a) - leeftijdGetal(b) || opNaam(a, b));
-  else if (sortering === "aankoop") lijst.sort((a, b) =>
-    String(b.aankoopdatum || "").localeCompare(String(a.aankoopdatum || "")) || opNaam(a, b));
   else lijst.sort(opNaam);
   return lijst;
 }
@@ -112,19 +178,16 @@ function kaartHtml(s) {
   if (s.stukken != null) meta.push(`<span>${getalNl(s.stukken)} stukken</span>`);
   if (s.thema) meta.push(`<span>${esc(s.thema)}</span>`);
   if (s.prijs != null) meta.push(`<span>${prijsNl(s.prijs)}</span>`);
-  return `<article class="kaart${s.sold ? " verkocht" : ""}" data-id="${esc(s.id)}">
-    <div class="foto-wrap">${fotoHtml(s)}${s.sold ? '<span class="sold-badge">SOLD</span>' : ""}</div>
+  // Geen knoppen op de kaart: aanklikken opent het formulier, daar staat
+  // pas de SOLD-toggle. De SOLD-badge is status, geen knop.
+  return `<article class="kaart${s.sold ? " verkocht" : ""}" data-id="${esc(s.id)}"
+    role="button" tabindex="0" aria-label="Open ${esc(titelVan(s))}">
+    <div class="foto-wrap">${fotoHtml(s)}${s.sold ? '<span class="sold-badge">SOLD</span>' : ""}${s.te_koop && !s.sold ? '<span class="te-koop-badge">TE KOOP</span>' : ""}</div>
     <div class="kaart-body">
       ${s.nummer ? `<div class="kaart-nummer">${esc(s.nummer)}</div>` : ""}
       <div class="kaart-titel">${esc(titelVan(s))}</div>
       <div class="kaart-meta">${meta.join("")}</div>
       ${s.sold && s.sold_datum ? `<div class="sold-datum">Verkocht op ${datumNl(s.sold_datum)}</div>` : ""}
-      ${!s.sold && s.aankoopdatum ? `<div class="kaart-meta"><span>Gekocht op ${datumNl(s.aankoopdatum)}</span></div>` : ""}
-      <div class="kaart-knoppen">
-        <button type="button" class="sold-btn${s.sold ? " is-sold" : ""}" data-actie="sold" data-id="${esc(s.id)}"
-          aria-pressed="${s.sold ? "true" : "false"}">${s.sold ? "SOLD ✓" : "SOLD"}</button>
-        <button type="button" class="bewerk-btn" data-actie="bewerk" data-id="${esc(s.id)}">Bewerk</button>
-      </div>
     </div>
   </article>`;
 }
@@ -133,18 +196,18 @@ function formulierHtml() {
     ? sets.find((s) => s.id === formulier.id) : null;
   const s = bestaand || {
     nummer: "", naam: "", leeftijd: "", stukken: "", thema: "",
-    aankoopdatum: vandaagIso(), prijs: "", foto_url: ""
+    prijs: "", foto_url: ""
   };
   return `<section class="formulier-paneel" id="formulier-paneel">
     <h2>${bestaand ? "Set bewerken" : "Set toevoegen"}</h2>
     <div class="veld">
-      <label for="f-nummer">Legonummer <span class="hint">(bv. 75192)</span></label>
+      <label for="f-nummer">Legonummer <span class="hint">(bv. 75192 — alleen het nummer volstaat, de rest vult de app zelf in)</span></label>
       <div class="nummer-rij">
         <input id="f-nummer" type="text" inputmode="numeric" autocomplete="off"
           value="${esc(s.nummer || "")}" placeholder="Setnummer">
-        <a class="zoek-op-btn" id="f-zoek-op" href="https://rebrickable.com/search/?q=${encodeURIComponent(s.nummer || "")}"
-          target="_blank" rel="noopener">Zoek op</a>
+        <button type="button" class="zoek-op-btn" id="f-haal-info">Haal info op</button>
       </div>
+      <p class="info-status" id="f-info-status" hidden></p>
     </div>
     <div class="veld">
       <label for="f-naam">Naam</label>
@@ -172,16 +235,17 @@ function formulierHtml() {
           value="${s.prijs == null ? "" : esc(String(s.prijs).replace(".", ","))}" placeholder="bv. 49,99">
       </div>
     </div>
-    <div class="veld-rij">
-      <div class="veld">
-        <label for="f-aankoopdatum">Aankoopdatum</label>
-        <input id="f-aankoopdatum" type="date" value="${esc(s.aankoopdatum || "")}">
-      </div>
-      <div class="veld">
-        <label for="f-foto-url">Foto-URL <span class="hint">(optioneel)</span></label>
-        <input id="f-foto-url" type="url" autocomplete="off" value="${esc(s.foto_url || "")}" placeholder="https://…">
-      </div>
+    <div class="veld">
+      <label for="f-foto-url">Foto-URL <span class="hint">(optioneel)</span></label>
+      <input id="f-foto-url" type="url" autocomplete="off" value="${esc(s.foto_url || "")}" placeholder="https://…">
     </div>
+    ${bestaand ? `<div class="sold-rij">
+      <button type="button" class="te-koop-toggle-btn${bestaand.te_koop && !bestaand.sold ? " is-te-koop" : ""}" id="f-te-koop"
+        aria-pressed="${bestaand.te_koop && !bestaand.sold ? "true" : "false"}">${bestaand.te_koop && !bestaand.sold ? "TE KOOP ✓ — niet meer te koop" : "Markeer als te koop"}</button>
+      <button type="button" class="sold-toggle-btn${bestaand.sold ? " is-sold" : ""}" id="f-sold"
+        aria-pressed="${bestaand.sold ? "true" : "false"}">${bestaand.sold ? "SOLD ✓ — terug in bezit" : "Markeer als SOLD"}</button>
+      <span class="sold-datum" id="f-sold-datum">${bestaand.sold && bestaand.sold_datum ? "Verkocht op " + datumNl(bestaand.sold_datum) : ""}</span>
+    </div>` : ""}
     <p class="foutmelding" id="f-fout" hidden></p>
     <div class="formulier-knoppen">
       <button type="button" class="bewaar-btn" id="f-bewaar">${bestaand ? "Bewaar wijzigingen" : "Set toevoegen"}</button>
@@ -190,12 +254,18 @@ function formulierHtml() {
     </div>
   </section>`;
 }
+function bezitZonderNummer() {
+  return sets.filter((s) => !s.sold && !s.nummer);
+}
 function render() {
+  if (nummerModus) return renderNummerModus();
   const stats = statistieken();
+  const zonderNummer = bezitZonderNummer().length;
   const lijst = zichtbareSets();
   const chips = [
     ["alles", "Alles", sets.length],
     ["bezit", "In bezit", stats.bezit],
+    ["tekoop", "Te koop", stats.teKoop],
     ["sold", "SOLD", stats.sold]
   ].map(([waarde, label, aantal]) =>
     `<button type="button" class="chip${filter === waarde ? " actief" : ""}" data-filter="${waarde}">${label}<span class="aantal">${aantal}</span></button>`
@@ -209,6 +279,7 @@ function render() {
       <div class="stat"><span class="getal">${getalNl(stats.sold)}</span><span class="label">SOLD</span></div>
     </div>
     ${formulier ? formulierHtml() : ""}
+    ${zonderNummer ? `<button type="button" class="nummers-btn" id="nummers-btn">Nummers invullen <span>${zonderNummer} ${zonderNummer === 1 ? "set" : "sets"} in bezit zonder nummer</span></button>` : ""}
     <div class="zoekrij">
       <div class="zoekveld">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -224,7 +295,6 @@ function render() {
         <option value="stukken-hoog"${sortering === "stukken-hoog" ? " selected" : ""}>Stukken (hoog-laag)</option>
         <option value="stukken-laag"${sortering === "stukken-laag" ? " selected" : ""}>Stukken (laag-hoog)</option>
         <option value="leeftijd"${sortering === "leeftijd" ? " selected" : ""}>Leeftijd</option>
-        <option value="aankoop"${sortering === "aankoop" ? " selected" : ""}>Aankoopdatum (nieuwste eerst)</option>
       </select>
     </div>
     <p class="resultaat-aantal">${lijst.length} ${lijst.length === 1 ? "set" : "sets"} getoond</p>
@@ -233,6 +303,133 @@ function render() {
       : `<p class="leeg">Geen sets gevonden.<br>Pas je zoekopdracht of filter aan, of voeg een set toe met de knop "+ Set".</p>`}
   `;
   koppelEvents();
+}
+/* ---------- Nummers invullen (eenmalig toewijzen) ---------- */
+function nummerVoortgangTekst() {
+  const bezit = sets.filter((s) => !s.sold);
+  const met = bezit.filter((s) => s.nummer).length;
+  return `${met} van ${bezit.length} sets in bezit hebben een nummer` +
+    (bezit.length - met ? ` — nog ${bezit.length - met} te gaan` : " — klaar!");
+}
+function nummerRijHtml(s) {
+  const resultaat = nummerResultaten[s.id];
+  const meta = [];
+  if (s.leeftijd) meta.push(`Leeftijd ${esc(s.leeftijd)}`);
+  if (s.stukken != null) meta.push(`${getalNl(s.stukken)} stukken`);
+  if (s.thema) meta.push(esc(s.thema));
+  const bron = s.foto_url || s.foto;
+  return `<div class="nummer-rij-item${s.nummer ? " gedaan" : ""}" data-id="${esc(s.id)}">
+    ${bron ? `<img class="nummer-thumb" src="${esc(bron)}" alt="" loading="lazy">`
+      : `<div class="nummer-thumb geen">Lego</div>`}
+    <div class="nummer-info">
+      <div class="nummer-naam">${esc(titelVan(s))}</div>
+      <div class="kaart-meta"><span>${meta.join(" · ")}</span></div>
+      <p class="nummer-resultaat${resultaat ? " " + resultaat.soort : ""}" data-resultaat>${resultaat ? esc(resultaat.tekst) : ""}</p>
+    </div>
+    <input class="nummer-invoer" type="text" inputmode="numeric" autocomplete="off"
+      placeholder="Nummer" aria-label="Setnummer voor ${esc(titelVan(s))}"
+      value="${esc(s.nummer || "")}">
+  </div>`;
+}
+function renderNummerModus() {
+  const rijen = nummerModusIds
+    .map((id) => sets.find((s) => s.id === id)).filter(Boolean);
+  app.innerHTML = `
+    <h1>Nummers invullen</h1>
+    <p class="subtitel">Vul per set het legonummer in. De app haalt er meteen thema en
+      aantal stukken bij; naam en foto blijven zoals ze zijn. Bewaren gebeurt vanzelf
+      zodra je het veld verlaat of op Enter drukt.</p>
+    <p class="nummer-voortgang" id="nummer-voortgang">${esc(nummerVoortgangTekst())}</p>
+    <button type="button" class="annuleer-btn klaar-btn" data-klaar>Klaar — terug naar overzicht</button>
+    <div class="nummer-lijst">${rijen.map(nummerRijHtml).join("")}</div>
+    <button type="button" class="annuleer-btn klaar-btn" data-klaar>Klaar — terug naar overzicht</button>
+  `;
+  app.querySelectorAll("[data-klaar]").forEach((b) =>
+    b.addEventListener("click", () => {
+      nummerModus = false;
+      render();
+      window.scrollTo(0, scrollVoorModus);
+    }));
+  app.querySelectorAll(".nummer-rij-item").forEach((rij) => {
+    const invoer = rij.querySelector(".nummer-invoer");
+    invoer.addEventListener("change", () => bewaarNummer(rij, invoer, false));
+    invoer.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); bewaarNummer(rij, invoer, true); }
+    });
+  });
+}
+async function bewaarNummer(rij, invoer, gaNaarVolgende) {
+  const set = sets.find((s) => s.id === rij.dataset.id);
+  if (!set) return;
+  const nummer = invoer.value.trim();
+  const resultaatEl = rij.querySelector("[data-resultaat]");
+  const toon = (soort, tekst) => {
+    nummerResultaten[set.id] = { soort, tekst };
+    resultaatEl.className = "nummer-resultaat " + soort;
+    resultaatEl.textContent = tekst;
+  };
+  const werkVoortgangBij = () => {
+    const el = document.getElementById("nummer-voortgang");
+    if (el) el.textContent = nummerVoortgangTekst();
+    rij.classList.toggle("gedaan", !!set.nummer);
+  };
+  const volgende = () => {
+    if (!gaNaarVolgende) return;
+    const invoeren = [...app.querySelectorAll(".nummer-invoer")];
+    const i = invoeren.indexOf(invoer);
+    const leeg = invoeren.slice(i + 1).find((el) => !el.value.trim()) ||
+      invoeren.find((el) => !el.value.trim());
+    if (leeg) { leeg.focus(); scrollNaar(leeg, "center"); }
+    else invoer.blur();
+  };
+  if (!nummer) {
+    if (set.nummer) {
+      set.nummer = null;
+      set.updated_at = new Date().toISOString();
+      normaliseerSet(set);
+      bewaarSets();
+      syncMutatie({ actie: "upsert", set: { ...set } });
+      toon("neutraal", "Nummer gewist.");
+      werkVoortgangBij();
+    }
+    return;
+  }
+  if (!/^[\dA-Za-z-]+$/.test(nummer)) {
+    toon("fout", "Een legonummer bevat alleen cijfers, letters en streepjes.");
+    return;
+  }
+  if (nummer === set.nummer && nummerResultaten[set.id]) { volgende(); return; }
+  toon("bezig", "Bewaren en info ophalen…");
+  let info = null, catalogusFout = false;
+  try { info = await haalSetInfoOp(nummer); } catch (e) { catalogusFout = true; }
+  set.nummer = nummer;
+  if (info) {
+    if (!set.naam) set.naam = info.naam;
+    if (info.stukken != null) set.stukken = info.stukken;
+    if (info.thema) set.thema = info.thema;
+  }
+  set.updated_at = new Date().toISOString();
+  normaliseerSet(set);
+  bewaarSets();
+  syncMutatie({ actie: "upsert", set: { ...set } });
+  if (info) {
+    toon("ok", `✓ ${info.naam}${info.thema ? " — " + info.thema : ""}` +
+      `${info.stukken != null ? ", " + getalNl(info.stukken) + " stukken" : ""}`);
+    const metaEl = rij.querySelector(".kaart-meta span");
+    if (metaEl) {
+      const meta = [];
+      if (set.leeftijd) meta.push(`Leeftijd ${set.leeftijd}`);
+      if (set.stukken != null) meta.push(`${getalNl(set.stukken)} stukken`);
+      if (set.thema) meta.push(set.thema);
+      metaEl.textContent = meta.join(" · ");
+    }
+  } else if (catalogusFout) {
+    toon("fout", "Nummer bewaard; de catalogus kon niet geladen worden (offline?).");
+  } else {
+    toon("fout", "Nummer bewaard, maar niet gevonden in de catalogus.");
+  }
+  werkVoortgangBij();
+  volgende();
 }
 function koppelEvents() {
   const zoek = document.getElementById("zoek");
@@ -247,71 +444,140 @@ function koppelEvents() {
   document.getElementById("toevoeg-btn").addEventListener("click", () => {
     formulier = { id: null };
     verwijderZeker = false;
+    laatsteKaartId = null;
     render();
-    const paneel = document.getElementById("formulier-paneel");
-    paneel.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollNaar(document.getElementById("formulier-paneel"));
     document.getElementById("f-nummer").focus();
+  });
+  const nummersBtn = document.getElementById("nummers-btn");
+  if (nummersBtn) nummersBtn.addEventListener("click", () => {
+    scrollVoorModus = window.scrollY || 0;
+    nummerModusIds = bezitZonderNummer().map((s) => s.id);
+    nummerModus = true;
+    formulier = null;
+    render();
+    window.scrollTo(0, 0);
+    laadCatalogus().catch(() => { /* lookup meldt het zelf */ });
   });
   app.querySelectorAll("[data-filter]").forEach((b) =>
     b.addEventListener("click", () => { filter = b.dataset.filter; render(); }));
   document.getElementById("sortering").addEventListener("change", (e) => {
     sortering = e.target.value; render();
   });
-  app.querySelectorAll("[data-actie]").forEach((b) =>
-    b.addEventListener("click", () => {
-      if (b.dataset.actie === "sold") wisselSold(b.dataset.id);
-      else if (b.dataset.actie === "bewerk") {
-        formulier = { id: b.dataset.id };
-        verwijderZeker = false;
-        render();
-        document.getElementById("formulier-paneel")
-          .scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }));
+  app.querySelectorAll(".kaart").forEach((kaart) => {
+    const open = () => {
+      formulier = { id: kaart.dataset.id };
+      verwijderZeker = false;
+      laatsteKaartId = kaart.dataset.id;
+      render();
+      scrollNaar(document.getElementById("formulier-paneel"));
+    };
+    kaart.addEventListener("click", open);
+    kaart.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+  });
   if (formulier) koppelFormulier();
 }
 function formulierFout(tekst) {
   const el = document.getElementById("f-fout");
   el.textContent = tekst;
   el.hidden = false;
-  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  scrollNaar(el, "center");
+}
+function infoStatus(tekst, soort) {
+  const el = document.getElementById("f-info-status");
+  if (!el) return;
+  el.textContent = tekst;
+  el.className = "info-status" + (soort ? " " + soort : "");
+  el.hidden = !tekst;
+}
+// Info uit de catalogus in de formuliervelden zetten. Lievens eigen naam
+// en foto worden nooit overschreven; stukken en thema worden officieel.
+function vulInfoInFormulier(info) {
+  const naamVeld = document.getElementById("f-naam");
+  const fotoVeld = document.getElementById("f-foto-url");
+  const bestaand = formulier && formulier.id
+    ? sets.find((s) => s.id === formulier.id) : null;
+  if (!naamVeld.value.trim() && info.naam) naamVeld.value = info.naam;
+  if (info.stukken != null) document.getElementById("f-stukken").value = info.stukken;
+  if (info.thema) document.getElementById("f-thema").value = info.thema;
+  if (!fotoVeld.value.trim() && !(bestaand && bestaand.foto) && info.foto_url)
+    fotoVeld.value = info.foto_url;
+}
+async function haalInfoInFormulier() {
+  const knop = document.getElementById("f-haal-info");
+  const nummer = document.getElementById("f-nummer").value.trim();
+  if (!nummer) { infoStatus("Vul eerst een legonummer in.", "fout"); return; }
+  knop.disabled = true;
+  knop.textContent = "Bezig…";
+  infoStatus("Info ophalen…", "bezig");
+  try {
+    const info = await haalSetInfoOp(nummer);
+    if (!info) {
+      infoStatus(`Nummer ${nummer} niet gevonden in de catalogus. ` +
+        "Je kan de gegevens handmatig invullen.", "fout");
+    } else {
+      vulInfoInFormulier(info);
+      infoStatus(`Gevonden: ${info.naam}` +
+        `${info.stukken != null ? " — " + getalNl(info.stukken) + " stukken" : ""}` +
+        `${info.thema ? ", " + info.thema : ""}.`, "ok");
+    }
+  } catch (e) {
+    infoStatus("De catalogus kon niet geladen worden (offline?). " +
+      "Handmatig invullen kan altijd.", "fout");
+  } finally {
+    knop.disabled = false;
+    knop.textContent = "Haal info op";
+  }
+}
+function sluitFormulier(terugNaarId) {
+  formulier = null;
+  verwijderZeker = false;
+  render();
+  const kaart = terugNaarId ? kaartElement(terugNaarId) : null;
+  if (kaart) scrollNaar(kaart, "center");
 }
 function koppelFormulier() {
-  const nummerVeld = document.getElementById("f-nummer");
-  nummerVeld.addEventListener("input", () => {
-    document.getElementById("f-zoek-op").href =
-      "https://rebrickable.com/search/?q=" + encodeURIComponent(nummerVeld.value.trim());
+  document.getElementById("f-haal-info").addEventListener("click", haalInfoInFormulier);
+  document.getElementById("f-nummer").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); haalInfoInFormulier(); }
   });
+  const soldBtn = document.getElementById("f-sold");
+  if (soldBtn) soldBtn.addEventListener("click", () => wisselSold(formulier.id));
+  const teKoopBtn = document.getElementById("f-te-koop");
+  if (teKoopBtn) teKoopBtn.addEventListener("click", () => wisselTeKoop(formulier.id));
   document.getElementById("f-annuleer").addEventListener("click", () => {
-    formulier = null; verwijderZeker = false; render();
+    sluitFormulier(laatsteKaartId);
   });
   document.getElementById("f-bewaar").addEventListener("click", bewaarFormulier);
   const verwijderBtn = document.getElementById("f-verwijder");
   if (verwijderBtn) verwijderBtn.addEventListener("click", () => {
-    if (!verwijderZeker) { verwijderZeker = true; render();
-      document.getElementById("formulier-paneel").scrollIntoView({ block: "start" }); return; }
+    if (!verwijderZeker) {
+      // Alleen de knop zelf omzetten; geen rerender die veldwijzigingen wist.
+      verwijderZeker = true;
+      verwijderBtn.textContent = "Zeker verwijderen?";
+      verwijderBtn.classList.add("zeker");
+      return;
+    }
     verwijderSet(formulier.id);
   });
 }
-function bewaarFormulier() {
-  const nummer = document.getElementById("f-nummer").value.trim();
-  const naam = document.getElementById("f-naam").value.trim();
-  const stukkenTekst = document.getElementById("f-stukken").value.trim();
+async function bewaarFormulier() {
+  const bewaarBtn = document.getElementById("f-bewaar");
+  if (bewaarBtn.disabled) return;
+  let nummer = document.getElementById("f-nummer").value.trim();
+  let naam = document.getElementById("f-naam").value.trim();
+  let stukkenTekst = document.getElementById("f-stukken").value.trim();
   const leeftijd = document.getElementById("f-leeftijd").value.trim();
-  const thema = document.getElementById("f-thema").value.trim();
+  let thema = document.getElementById("f-thema").value.trim();
   const prijsTekst = document.getElementById("f-prijs").value.trim().replace(",", ".");
-  const aankoopdatum = document.getElementById("f-aankoopdatum").value;
-  const fotoUrl = document.getElementById("f-foto-url").value.trim();
+  let fotoUrl = document.getElementById("f-foto-url").value.trim();
+  const bestaand = formulier.id ? sets.find((s) => s.id === formulier.id) : null;
 
   if (!nummer && !naam) return formulierFout("Vul minstens een legonummer of een naam in.");
   if (nummer && !/^[\dA-Za-z-]+$/.test(nummer))
     return formulierFout("Het legonummer mag alleen cijfers, letters en streepjes bevatten.");
-  let stukken = null;
-  if (stukkenTekst) {
-    stukken = Number(stukkenTekst);
-    if (!Number.isInteger(stukken) || stukken < 0)
-      return formulierFout("Aantal stukken moet een heel getal van 0 of meer zijn.");
-  }
   let prijs = null;
   if (prijsTekst) {
     prijs = Number(prijsTekst);
@@ -322,34 +588,146 @@ function bewaarFormulier() {
   if (fotoUrl && !/^https?:\/\//i.test(fotoUrl))
     return formulierFout("De foto-URL moet met http:// of https:// beginnen.");
 
-  const bestaand = formulier.id ? sets.find((s) => s.id === formulier.id) : null;
+  // Alleen een nummer (of naam/stukken nog leeg): de app haalt zelf de
+  // info op en vult alles in voor er bewaard wordt.
+  let infoMelding = "";
+  if (nummer && (!naam || !stukkenTekst)) {
+    const oudeTekst = bewaarBtn.textContent;
+    bewaarBtn.disabled = true;
+    bewaarBtn.textContent = "Info ophalen…";
+    infoStatus("Info ophalen…", "bezig");
+    let info = null, catalogusFout = false;
+    try { info = await haalSetInfoOp(nummer); } catch (e) { catalogusFout = true; }
+    bewaarBtn.disabled = false;
+    bewaarBtn.textContent = oudeTekst;
+    if (info) {
+      vulInfoInFormulier(info);
+      naam = document.getElementById("f-naam").value.trim();
+      stukkenTekst = document.getElementById("f-stukken").value.trim();
+      thema = document.getElementById("f-thema").value.trim();
+      fotoUrl = document.getElementById("f-foto-url").value.trim();
+      infoStatus(`Gevonden: ${info.naam}` +
+        `${info.stukken != null ? " — " + getalNl(info.stukken) + " stukken" : ""}` +
+        `${info.thema ? ", " + info.thema : ""}.`, "ok");
+    } else if (!naam) {
+      // Zonder naam en zonder catalogusinfo niet stil een lege set bewaren.
+      infoStatus("", "");
+      return formulierFout(catalogusFout
+        ? "De catalogus kon niet geladen worden (offline?). Vul de naam handmatig in om toch te bewaren."
+        : `Nummer ${nummer} niet gevonden in de catalogus. Vul de naam handmatig in om toch te bewaren.`);
+    } else {
+      infoMelding = catalogusFout
+        ? " Catalogus niet geladen, dus geen info aangevuld."
+        : ` Nummer ${nummer} staat niet in de catalogus, dus geen info aangevuld.`;
+      infoStatus("", "");
+    }
+  }
+
+  let stukken = null;
+  if (stukkenTekst) {
+    stukken = Number(stukkenTekst);
+    if (!Number.isInteger(stukken) || stukken < 0)
+      return formulierFout("Aantal stukken moet een heel getal van 0 of meer zijn.");
+  }
+
   const set = bestaand || {
-    id: nieuweId(), foto: null, sold: false, sold_datum: null
+    id: nieuweId(), foto: null, sold: false, sold_datum: null, te_koop: false
   };
   Object.assign(set, {
     nummer: nummer || null, naam, leeftijd: leeftijd || null, stukken,
-    thema: thema || null, prijs, aankoopdatum: aankoopdatum || null,
+    thema: thema || null, prijs,
     foto_url: fotoUrl || null, updated_at: new Date().toISOString()
   });
+  normaliseerSet(set);
   if (!bestaand) sets.push(set);
   bewaarSets();
   syncMutatie({ actie: "upsert", set: { ...set } });
-  formulier = null; verwijderZeker = false;
-  render();
-  toast(bestaand ? `“${titelVan(set)}” bewaard.` : `“${titelVan(set)}” toegevoegd aan je collectie.`);
+  sluitFormulier(set.id);
+  toast((bestaand ? `“${titelVan(set)}” bewaard.` : `“${titelVan(set)}” toegevoegd aan je collectie.`) + infoMelding);
+}
+// Status-toggles vanuit het formulier: meteen bewaren + syncen, knoppen
+// zichtbaar omflippen, formulier open laten staan (onbewaarde wijzigingen
+// blijven). SOLD wist te koop; te koop op een SOLD-set zet hem terug in bezit.
+function werkStatusDomBij(set) {
+  const soldKnop = document.getElementById("f-sold");
+  if (soldKnop) {
+    soldKnop.classList.toggle("is-sold", set.sold);
+    soldKnop.setAttribute("aria-pressed", set.sold ? "true" : "false");
+    soldKnop.textContent = set.sold ? "SOLD ✓ — terug in bezit" : "Markeer als SOLD";
+  }
+  const teKoopKnop = document.getElementById("f-te-koop");
+  if (teKoopKnop) {
+    const actief = !!set.te_koop && !set.sold;
+    teKoopKnop.classList.toggle("is-te-koop", actief);
+    teKoopKnop.setAttribute("aria-pressed", actief ? "true" : "false");
+    teKoopKnop.textContent = actief ? "TE KOOP ✓ — niet meer te koop" : "Markeer als te koop";
+  }
+  const datumEl = document.getElementById("f-sold-datum");
+  if (datumEl) datumEl.textContent =
+    set.sold && set.sold_datum ? "Verkocht op " + datumNl(set.sold_datum) : "";
+  // Kaart, statistieken en filtertellers achter het formulier meteen bijwerken.
+  const kaart = kaartElement(set.id);
+  if (kaart) {
+    kaart.classList.toggle("verkocht", set.sold);
+    const wrap = kaart.querySelector(".foto-wrap");
+    if (wrap) {
+      const zetBadge = (klasse, tekst, tonen) => {
+        const badge = wrap.querySelector("." + klasse);
+        if (tonen && !badge) {
+          const span = document.createElement("span");
+          span.className = klasse;
+          span.textContent = tekst;
+          wrap.appendChild(span);
+        } else if (!tonen && badge) badge.remove();
+      };
+      zetBadge("sold-badge", "SOLD", set.sold);
+      zetBadge("te-koop-badge", "TE KOOP", !!set.te_koop && !set.sold);
+    }
+  }
+  const stats = statistieken();
+  const getallen = app.querySelectorAll(".stat .getal");
+  if (getallen.length === 3) {
+    getallen[0].textContent = getalNl(stats.bezit);
+    getallen[1].textContent = getalNl(stats.stukken);
+    getallen[2].textContent = getalNl(stats.sold);
+  }
+  const tellers = { alles: sets.length, bezit: stats.bezit, tekoop: stats.teKoop, sold: stats.sold };
+  app.querySelectorAll(".chip").forEach((chip) => {
+    const aantal = chip.querySelector(".aantal");
+    if (aantal && chip.dataset.filter in tellers)
+      aantal.textContent = tellers[chip.dataset.filter];
+  });
+}
+function bewaarStatus(set) {
+  set.updated_at = new Date().toISOString();
+  normaliseerSet(set);
+  bewaarSets();
+  syncMutatie({ actie: "upsert", set: { ...set } });
+  werkStatusDomBij(set);
 }
 function wisselSold(id) {
   const set = sets.find((s) => s.id === id);
   if (!set) return;
   set.sold = !set.sold;
   set.sold_datum = set.sold ? vandaagIso() : null;
-  set.updated_at = new Date().toISOString();
-  bewaarSets();
-  syncMutatie({ actie: "upsert", set: { ...set } });
-  render();
+  if (set.sold) set.te_koop = false;
+  bewaarStatus(set);
   toast(set.sold
     ? `“${titelVan(set)}” gemarkeerd als SOLD.`
     : `“${titelVan(set)}” staat weer in je bezit.`);
+}
+function wisselTeKoop(id) {
+  const set = sets.find((s) => s.id === id);
+  if (!set) return;
+  set.te_koop = !(set.te_koop && !set.sold);
+  if (set.te_koop && set.sold) {
+    set.sold = false;
+    set.sold_datum = null;
+  }
+  bewaarStatus(set);
+  toast(set.te_koop
+    ? `“${titelVan(set)}” staat nu te koop.`
+    : `“${titelVan(set)}” staat niet meer te koop.`);
 }
 function verwijderSet(id) {
   const set = sets.find((s) => s.id === id);
@@ -361,8 +739,7 @@ function verwijderSet(id) {
     localStorage.setItem(VERWIJDERD_SLEUTEL, JSON.stringify(verwijderd));
   }
   syncMutatie({ actie: "verwijder", id });
-  formulier = null; verwijderZeker = false;
-  render();
+  sluitFormulier(null);
   toast(set ? `“${titelVan(set)}” verwijderd.` : "Set verwijderd.");
 }
 
@@ -425,6 +802,7 @@ backupBestand.addEventListener("change", async () => {
       throw new Error("geen geldige Lego-back-up");
     let nieuw = 0, bijgewerkt = 0;
     for (const s of lijst) {
+      normaliseerSet(s);
       const bestaand = sets.find((x) => x.id === s.id);
       if (!bestaand) { sets.push(s); nieuw++; syncMutatie({ actie: "upsert", set: { ...s } }); }
       else if (String(s.updated_at || "") > String(bestaand.updated_at || "")) {
@@ -492,7 +870,8 @@ function naarRij(s) {
     stukken: s.stukken == null ? null : Number(s.stukken),
     thema: s.thema || null, foto: s.foto || null, foto_url: s.foto_url || null,
     sold: !!s.sold, sold_datum: s.sold_datum || null,
-    aankoopdatum: s.aankoopdatum || null,
+    te_koop: !!s.te_koop && !s.sold,
+    aankoopdatum: null, // kolom blijft bestaan maar wordt niet meer gebruikt
     prijs: s.prijs == null ? null : Number(s.prijs),
     updated_at: s.updated_at || new Date().toISOString(),
     aangemaakt_door: syncGebruiker ? syncGebruiker.id : null
@@ -502,18 +881,41 @@ function vanRij(r) {
   return {
     id: r.id, nummer: r.nummer, naam: r.naam || "", leeftijd: r.leeftijd,
     stukken: r.stukken, thema: r.thema, foto: r.foto, foto_url: r.foto_url,
-    sold: !!r.sold, sold_datum: r.sold_datum, aankoopdatum: r.aankoopdatum,
+    sold: !!r.sold, sold_datum: r.sold_datum,
+    // undefined als de cloud-kolom te_koop nog niet bestaat: pasCloudToe
+    // behoudt dan de lokale waarde in plaats van ze te wissen.
+    te_koop: "te_koop" in r ? !!r.te_koop && !r.sold : undefined,
     prijs: r.prijs == null ? null : Number(r.prijs), updated_at: r.updated_at
   };
 }
-async function voerOpUit(client, op) {
-  let r;
-  if (op.actie === "upsert") {
-    r = await client.from("lego_sets").upsert(naarRij(op.set), { onConflict: "id" });
-  } else if (op.actie === "verwijder") {
-    r = await client.from("lego_sets").delete().eq("id", op.id);
+function isTeKoopKolomFout(error) {
+  const m = String((error && error.message) || error || "").toLowerCase();
+  return m.includes("te_koop") &&
+    (m.includes("schema cache") || m.includes("column") || m.includes("does not exist"));
+}
+// Upsert die niet breekt zolang de te_koop-kolom in Supabase nog ontbreekt:
+// opnieuw proberen zonder dat veld, de rest synct gewoon door.
+async function upsertRijen(client, rijen) {
+  let r = await client.from("lego_sets").upsert(rijen, { onConflict: "id" });
+  if (r.error && isTeKoopKolomFout(r.error)) {
+    teKoopKolomOntbreekt = true;
+    const zonder = (Array.isArray(rijen) ? rijen : [rijen]).map((rij) => {
+      const kopie = { ...rij };
+      delete kopie.te_koop;
+      return kopie;
+    });
+    r = await client.from("lego_sets")
+      .upsert(Array.isArray(rijen) ? zonder : zonder[0], { onConflict: "id" });
   }
-  if (r && r.error) throw r.error;
+  if (r.error) throw r.error;
+}
+async function voerOpUit(client, op) {
+  if (op.actie === "upsert") {
+    await upsertRijen(client, naarRij(op.set));
+  } else if (op.actie === "verwijder") {
+    const r = await client.from("lego_sets").delete().eq("id", op.id);
+    if (r.error) throw r.error;
+  }
 }
 // Eerste sync op dit toestel: lokaal + cloud samenvoegen (union op id,
 // nieuwste updated_at wint), zodat niets verloren gaat en er geen
@@ -536,14 +938,22 @@ async function eersteMerge(client, cloudSets) {
       uploaden.push(naarRij(s));
   }
   if (uploaden.length) {
-    const r = await client.from("lego_sets").upsert(uploaden, { onConflict: "id" });
-    if (r.error) throw r.error;
+    await upsertRijen(client, uploaden);
     for (const rij of uploaden) cloudPerId.set(rij.id, vanRij(rij));
   }
   localStorage.setItem(EERSTE_SYNC_SLEUTEL, "1");
   return [...cloudPerId.values()];
 }
 function pasCloudToe(cloudSets) {
+  // Cloud zonder te_koop-kolom: lokale te_koop-waarden per id behouden.
+  const lokaalPerId = new Map(sets.map((s) => [s.id, s]));
+  for (const s of cloudSets) {
+    if (s.te_koop === undefined) {
+      const lokaal = lokaalPerId.get(s.id);
+      s.te_koop = lokaal ? !!lokaal.te_koop && !s.sold : false;
+    }
+    normaliseerSet(s);
+  }
   const veranderd = JSON.stringify(sets) !== JSON.stringify(cloudSets);
   sets = cloudSets;
   bewaarSets();
@@ -574,6 +984,8 @@ async function syncNu(forceer = false) {
     }
     const res = await client.from("lego_sets").select("*");
     if (res.error) throw res.error;
+    if (res.data && res.data.length)
+      teKoopKolomOntbreekt = !("te_koop" in res.data[0]);
     let cloudSets = (res.data || []).map(vanRij);
     if (localStorage.getItem(EERSTE_SYNC_SLEUTEL) !== "1")
       cloudSets = await eersteMerge(client, cloudSets);
@@ -583,12 +995,19 @@ async function syncNu(forceer = false) {
       const veranderd = pasCloudToe(cloudSets);
       const actief = document.activeElement;
       const aanHetTypen = actief && ["INPUT", "TEXTAREA", "SELECT"].includes(actief.tagName);
-      if (veranderd && !aanHetTypen && !formulier) render();
+      if (veranderd && !aanHetTypen && !formulier && !nummerModus) render();
     }
     laatsteSync = Date.now();
     gelukt = true;
     const tijd = new Date().toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
-    syncStatus(`Ingelogd als ${syncGebruiker.email} — sync aan. Laatst gesynct om ${tijd}.`);
+    if (teKoopKolomOntbreekt) {
+      syncStatus(`Ingelogd als ${syncGebruiker.email} — sync aan, laatst gesynct om ${tijd}. ` +
+        "Let op: \"te koop\" synct nog niet mee over je toestellen. Draai één keer " +
+        "supabase-lego-te-koop.sql in de SQL Editor van het Vocabulaire-project. " +
+        "Lokaal werkt alles gewoon.", "fout");
+    } else {
+      syncStatus(`Ingelogd als ${syncGebruiker.email} — sync aan. Laatst gesynct om ${tijd}.`);
+    }
   } catch (e) {
     if (tabellenOntbreken(e)) {
       syncStatus(`Ingelogd als ${syncGebruiker.email}, maar de sync-tabel ontbreekt nog in Supabase. ` +
@@ -687,12 +1106,13 @@ setInterval(() => {
 async function start() {
   const lokaal = laadJson(SETS_SLEUTEL, null);
   if (Array.isArray(lokaal)) {
-    sets = lokaal;
+    sets = lokaal.map(normaliseerSet);
+    bewaarSets();
   } else {
     try {
       const antwoord = await fetch("sets.json", { cache: "no-cache" });
       if (!antwoord.ok) throw new Error(antwoord.status);
-      sets = await antwoord.json();
+      sets = (await antwoord.json()).map(normaliseerSet);
       bewaarSets();
       localStorage.setItem(SEED_SLEUTEL, "1");
     } catch (e) {
