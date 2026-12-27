@@ -10,7 +10,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -24,7 +24,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -38,7 +38,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -52,7 +52,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -66,7 +66,7 @@
   "foto_url": null,
   "sold": true,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -80,7 +80,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -94,7 +94,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -108,7 +108,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -122,7 +122,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -136,7 +136,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -150,7 +150,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -164,7 +164,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -178,7 +178,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -192,7 +192,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -206,7 +206,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -220,7 +220,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -234,7 +234,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -248,7 +248,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -262,7 +262,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -276,7 +276,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -290,7 +290,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -304,7 +304,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -318,7 +318,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -332,7 +332,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -346,7 +346,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -360,7 +360,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -374,7 +374,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -388,7 +388,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -402,7 +402,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -416,7 +416,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -430,7 +430,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -444,7 +444,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -458,7 +458,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -472,7 +472,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -486,7 +486,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -500,7 +500,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -514,7 +514,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -528,7 +528,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -542,7 +542,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -556,7 +556,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -570,7 +570,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -584,7 +584,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -598,7 +598,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -612,7 +612,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -626,7 +626,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -640,7 +640,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -654,7 +654,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -668,7 +668,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -682,7 +682,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -696,7 +696,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -710,7 +710,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -724,7 +724,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -738,7 +738,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -752,7 +752,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -766,7 +766,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -780,7 +780,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -794,7 +794,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -808,7 +808,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -822,7 +822,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -836,7 +836,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -850,7 +850,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -864,7 +864,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -878,7 +878,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -892,7 +892,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -906,7 +906,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -920,7 +920,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -934,7 +934,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -948,7 +948,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -962,7 +962,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -976,7 +976,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -990,7 +990,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1004,7 +1004,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1018,7 +1018,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1032,7 +1032,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1046,7 +1046,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1060,7 +1060,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1074,7 +1074,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1088,7 +1088,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1102,7 +1102,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1116,7 +1116,7 @@
   "foto_url": null,
   "sold": true,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1130,7 +1130,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1144,7 +1144,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1158,7 +1158,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1172,7 +1172,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1186,7 +1186,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1200,7 +1200,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1214,7 +1214,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1228,7 +1228,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1242,7 +1242,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1256,7 +1256,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1270,7 +1270,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1284,7 +1284,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1298,7 +1298,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1312,7 +1312,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1326,7 +1326,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1340,7 +1340,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1354,7 +1354,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1368,7 +1368,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1382,7 +1382,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1396,7 +1396,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1410,7 +1410,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1424,7 +1424,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1438,7 +1438,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1452,7 +1452,7 @@
   "foto_url": null,
   "sold": true,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1466,7 +1466,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1480,7 +1480,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1494,7 +1494,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1508,7 +1508,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1522,7 +1522,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1536,7 +1536,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  },
  {
@@ -1550,7 +1550,7 @@
   "foto_url": null,
   "sold": false,
   "sold_datum": null,
-  "aankoopdatum": null,
+  "te_koop": false,
   "prijs": null
  }
 ]
