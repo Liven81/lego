@@ -106,6 +106,11 @@ opnieuw pushen.
 
 ## Versies
 
+- v1.3.1 (27 december 2026): de twee eenmalige bulkfuncties verwijderd na
+  gebruik: de knop "Foto's en leeftijd bijwerken" en de footer-sectie
+  "Sets als te koop markeren". Per-set lookup (met leeftijd) en te koop
+  per set blijven werken; geen data gewijzigd.
+
 - v1.3 (27 december 2026): leeftijd automatisch invullen op setnummer (uit
   Brickset-gegevens in de catalogus; bestaande "6-12"-notatie blijft staan
   als het begincijfer klopt, afwijkende leeftijd wordt rechtgezet met
