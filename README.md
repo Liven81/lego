@@ -9,8 +9,8 @@ Live: https://liven81.github.io/lego/
   waarvan 3 als SOLD gemarkeerd. De set die op Wix alleen "41033" heette, staat als
   nummer 41033 met lege naam in de app. Setnummers stonden verder niet op Wix en zijn
   dus niet verzonnen; ze worden eenmalig toegewezen via "Nummers invullen".
-- Zoeken op naam/nummer/thema, filter Alles / In bezit / Te koop / SOLD, sorteren op naam,
-  setnummer (laag-hoog en hoog-laag, sets zonder nummer achteraan), stukken
+- Zoeken op naam/nummer/thema, filter Alles / In bezit / Te koop / SOLD, sorteren standaard op setnummer
+  (laag-hoog; ook hoog-laag, sets zonder nummer achteraan), verder op naam, stukken
   (hoog-laag en laag-hoog) en leeftijd. Aankoopdatum, verkoopdatum en prijs worden
   bewust niet bijgehouden (de Supabase-kolommen bestaan nog maar blijven ongebruikt).
 - Statistieken: sets in bezit, stukken in bezit, aantal SOLD.
