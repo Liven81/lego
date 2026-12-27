@@ -9,9 +9,8 @@
   "foto": "fotos/city-park-cafe.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-002",
@@ -23,9 +22,8 @@
   "foto": "fotos/paardenkamp.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-003",
@@ -37,9 +35,8 @@
   "foto": "fotos/emma-s-paardentrailer.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-004",
@@ -51,9 +48,8 @@
   "foto": "fotos/tractor.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-005",
@@ -65,9 +61,8 @@
   "foto": "fotos/james-bond-aston-martin-db5.jpg",
   "foto_url": null,
   "sold": true,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-006",
@@ -79,9 +74,8 @@
   "foto": "fotos/bloemenboeket.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-007",
@@ -93,9 +87,8 @@
   "foto": "fotos/vespa.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-008",
@@ -107,9 +100,8 @@
   "foto": "fotos/boeket-met-wilde-bloemen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-009",
@@ -121,9 +113,8 @@
   "foto": "fotos/rozenboeket.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-010",
@@ -135,9 +126,8 @@
   "foto": "fotos/creatieve-grote-opbergdoos.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-011",
@@ -149,9 +139,8 @@
   "foto": "fotos/stenen-en-huizen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-012",
@@ -163,9 +152,8 @@
   "foto": "fotos/brandweerkoffer.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-013",
@@ -177,9 +165,8 @@
   "foto": "fotos/creative-toolbox.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-014",
@@ -191,9 +178,8 @@
   "foto": "fotos/avontuur-op-het-piratenschip.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-015",
@@ -205,9 +191,8 @@
   "foto": "fotos/de-illager-overval.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-016",
@@ -219,9 +204,8 @@
   "foto": "fotos/het-koraalrif.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-017",
@@ -233,9 +217,8 @@
   "foto": "fotos/de-vossenhut.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-018",
@@ -247,9 +230,8 @@
   "foto": "fotos/het-paddenstoelenhuis.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-019",
@@ -261,9 +243,8 @@
   "foto": "fotos/het-bijenhuisje.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-020",
@@ -275,9 +256,8 @@
   "foto": "fotos/hinderlaag-bij-het-nether-portaal.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-021",
@@ -289,9 +269,8 @@
   "foto": "fotos/cupcake-kraam.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-022",
@@ -303,9 +282,8 @@
   "foto": "fotos/paashaasje.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-023",
@@ -317,9 +295,8 @@
   "foto": "fotos/super-muscle-car.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-024",
@@ -331,9 +308,8 @@
   "foto": "fotos/vriendschapsbloemen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-025",
@@ -345,9 +321,8 @@
   "foto": "fotos/z-blob-en-bunchu-spider-escape.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-026",
@@ -359,9 +334,8 @@
   "foto": "fotos/machtige-dinosaurussen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-027",
@@ -373,9 +347,8 @@
   "foto": "fotos/dune-buggy.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-028",
@@ -387,9 +360,8 @@
   "foto": "fotos/woonboot-aan-de-rivier.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-029",
@@ -401,9 +373,8 @@
   "foto": "fotos/propellervliegtuig.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-030",
@@ -415,9 +386,8 @@
   "foto": "fotos/hamburger-monstertruck.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-031",
@@ -429,9 +399,8 @@
   "foto": "fotos/racewagen-transportvoertuig.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-032",
@@ -443,9 +412,8 @@
   "foto": "fotos/supersonisch-straalvliegtuig.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-033",
@@ -457,9 +425,8 @@
   "foto": "fotos/wit-konijn.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-034",
@@ -471,9 +438,8 @@
   "foto": "fotos/magische-eenhoorn.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-035",
@@ -485,9 +451,8 @@
   "foto": "fotos/vogelhuisje.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-036",
@@ -499,9 +464,8 @@
   "foto": "fotos/retro-fotocamera.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-037",
@@ -513,9 +477,8 @@
   "foto": "fotos/retro-rolschaats.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-038",
@@ -527,9 +490,8 @@
   "foto": "fotos/safaridieren.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-039",
@@ -541,9 +503,8 @@
   "foto": "fotos/typemachine-met-bloemen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-040",
@@ -555,9 +516,8 @@
   "foto": "fotos/retro-telefoon-vintage-telefoon.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-041",
@@ -569,9 +529,8 @@
   "foto": "fotos/love.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-042",
@@ -583,9 +542,8 @@
   "foto": "fotos/dansende-figuren.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-043",
@@ -597,9 +555,8 @@
   "foto": "fotos/tijger.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-044",
@@ -611,9 +568,8 @@
   "foto": "fotos/mozaiekmaker.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-045",
@@ -625,9 +581,8 @@
   "foto": "fotos/heartlake-school.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-046",
@@ -639,9 +594,8 @@
   "foto": "fotos/bakkerij.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-047",
@@ -653,9 +607,8 @@
   "foto": "fotos/heartlake-dierensalon.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-048",
@@ -667,9 +620,8 @@
   "foto": "fotos/heartlake-zwembad.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-049",
@@ -681,9 +633,8 @@
   "foto": "fotos/dolfijn-cruiser.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-050",
@@ -695,9 +646,8 @@
   "foto": "fotos/sunshine-oogst.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-051",
@@ -709,9 +659,8 @@
   "foto": "fotos/eerste-hulp-junglebike.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-052",
@@ -721,11 +670,10 @@
   "stukken": 183,
   "thema": null,
   "foto": "fotos/41033.jpg",
-  "foto_url": null,
+  "foto_url": "https://cdn.rebrickable.com/media/sets/41033-1/7387.jpg",
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-053",
@@ -737,9 +685,8 @@
   "foto": "fotos/heartlake-juicebar.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-054",
@@ -751,9 +698,8 @@
   "foto": "fotos/junglebrug-reddingsactie.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-055",
@@ -765,9 +711,8 @@
   "foto": "fotos/stephanie-s-strandhuis.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-056",
@@ -779,9 +724,8 @@
   "foto": "fotos/jungle-reddingsbasis.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-057",
@@ -793,9 +737,8 @@
   "foto": "fotos/heartlake-satellietwagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-058",
@@ -807,9 +750,8 @@
   "foto": "fotos/heartlake-paardenshow.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-059",
@@ -821,9 +763,8 @@
   "foto": "fotos/heartlake-winkelcentrum.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-060",
@@ -835,9 +776,8 @@
   "foto": "fotos/jungleboom-schuilplaats.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-061",
@@ -849,9 +789,8 @@
   "foto": "fotos/dierenkliniek.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-062",
@@ -863,9 +802,8 @@
   "foto": "fotos/sportwagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-063",
@@ -877,9 +815,8 @@
   "foto": "fotos/heartlake-vuurtoren.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-064",
@@ -891,9 +828,8 @@
   "foto": "fotos/emma-s-huis.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-065",
@@ -905,9 +841,8 @@
   "foto": "fotos/heartlake-luchtballon.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-066",
@@ -919,9 +854,8 @@
   "foto": "fotos/emma-s-mobiele-dierenkliniek.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-067",
@@ -933,9 +867,8 @@
   "foto": "fotos/mia-s-veulenstal.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-068",
@@ -947,9 +880,8 @@
   "foto": "fotos/andrea-s-auto-en-podium.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-069",
@@ -961,9 +893,8 @@
   "foto": "fotos/stephanie-s-huis.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-070",
@@ -975,9 +906,8 @@
   "foto": "fotos/kattenverzorgingswagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-071",
@@ -989,9 +919,8 @@
   "foto": "fotos/magische-caravan.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-072",
@@ -1003,9 +932,8 @@
   "foto": "fotos/magisch-reuzenrad-en-glijbaan.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-073",
@@ -1017,9 +945,8 @@
   "foto": "fotos/streetfoodmarkt.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-074",
@@ -1031,9 +958,8 @@
   "foto": "fotos/vriendschapsboomhut.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-075",
@@ -1045,9 +971,8 @@
   "foto": "fotos/heartlake-city-pizzeria.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-076",
@@ -1059,9 +984,8 @@
   "foto": "fotos/bomenplantwagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-077",
@@ -1073,9 +997,8 @@
   "foto": "fotos/surfer-strandplezier.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-078",
@@ -1087,9 +1010,8 @@
   "foto": "fotos/stephanies-zeilavontuur.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-079",
@@ -1101,9 +1023,8 @@
   "foto": "fotos/mobiele-modeboetiek.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-080",
@@ -1115,9 +1036,8 @@
   "foto": "fotos/6x6-allterrain-sleepwagen.jpg",
   "foto_url": null,
   "sold": true,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-081",
@@ -1129,9 +1049,8 @@
   "foto": "fotos/minigraver.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-082",
@@ -1143,9 +1062,8 @@
   "foto": "fotos/batman-batmobile.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-083",
@@ -1157,9 +1075,8 @@
   "foto": "fotos/mercedes-amg-f1-w14-e-performance-pull-back.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-084",
@@ -1171,9 +1088,8 @@
   "foto": "fotos/party-llama-beatbox.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-085",
@@ -1185,9 +1101,8 @@
   "foto": "fotos/anna-en-elsa-s-frozen-wonderland.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-086",
@@ -1199,9 +1114,8 @@
   "foto": "fotos/stitch.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-087",
@@ -1213,9 +1127,8 @@
   "foto": "fotos/angel.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-088",
@@ -1227,9 +1140,8 @@
   "foto": "fotos/brandweer-ladderwagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-089",
@@ -1241,9 +1153,8 @@
   "foto": "fotos/brandweer-inzetgroep.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-090",
@@ -1255,9 +1166,8 @@
   "foto": "fotos/brandweerkazerne.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-091",
@@ -1269,9 +1179,8 @@
   "foto": "fotos/atv-raceteam.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-092",
@@ -1283,9 +1192,8 @@
   "foto": "fotos/pizza-bestelwagen.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-093",
@@ -1297,9 +1205,8 @@
   "foto": "fotos/busstation.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-094",
@@ -1311,9 +1218,8 @@
   "foto": "fotos/bostractor.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-095",
@@ -1325,9 +1231,8 @@
   "foto": "fotos/zware-vrachtwagentransporteerder.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-096",
@@ -1339,9 +1244,8 @@
   "foto": "fotos/sneeuwschuiver.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-097",
@@ -1353,9 +1257,8 @@
   "foto": "fotos/safari-off-roader.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-098",
@@ -1367,9 +1270,8 @@
   "foto": "fotos/kai-vs-samoerai-spinjitzu-slam.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-099",
@@ -1381,9 +1283,8 @@
   "foto": "fotos/kasteel-zweinstein.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-100",
@@ -1395,9 +1296,8 @@
   "foto": "fotos/startset-avonturen-met-mario.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-101",
@@ -1409,9 +1309,8 @@
   "foto": "fotos/game-boy.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-102",
@@ -1423,9 +1322,8 @@
   "foto": "fotos/dark-trooper-attack.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-103",
@@ -1437,9 +1335,8 @@
   "foto": "fotos/spider-man-green-goblin-mechagevecht.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-104",
@@ -1451,9 +1348,8 @@
   "foto": "fotos/marvel-avengers-toren.jpg",
   "foto_url": null,
   "sold": true,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-105",
@@ -1465,9 +1361,8 @@
   "foto": "fotos/dobby-de-huis-elf.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-106",
@@ -1479,9 +1374,8 @@
   "foto": "fotos/kasteel-zweinstein-toverspreukenles.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-107",
@@ -1493,9 +1387,8 @@
   "foto": "fotos/collectebus.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-108",
@@ -1507,9 +1400,8 @@
   "foto": "fotos/het-monsterlijke-monsterboek.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-109",
@@ -1521,9 +1413,8 @@
   "foto": "fotos/boekensteun-de-zweinstein-express.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-110",
@@ -1535,9 +1426,8 @@
   "foto": "fotos/ferrari-f8-tributo.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  },
  {
   "id": "wix-111",
@@ -1549,8 +1439,7 @@
   "foto": "fotos/lamborghini-countach.jpg",
   "foto_url": null,
   "sold": false,
-  "sold_datum": null,
   "te_koop": false,
-  "prijs": null
+  "ontbrekend": []
  }
 ]
