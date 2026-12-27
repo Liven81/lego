@@ -22,7 +22,7 @@ const app = document.getElementById("app");
 let sets = [];
 let zoekterm = "";
 let filter = "alles"; // alles | bezit | sold
-let sortering = "naam";
+let sortering = "nummer-laag"; // standaard: setnummer laag-hoog (Lieven, 27-12-2026)
 let formulier = null; // null | {id: string|null}  (id null = nieuwe set)
 let verwijderZeker = false;
 let laatsteKaartId = null; // kaart waaruit het formulier geopend werd
