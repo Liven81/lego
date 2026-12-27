@@ -70,9 +70,11 @@ h1 { font-size: 32px; margin: 2px 2px 4px; color: #b91c1c; }
 .kaart {
   position: relative; display: flex; flex-direction: column;
   background: #fff; border: 2px solid #eadfc0; border-radius: 18px;
-  overflow: hidden; color: inherit;
+  overflow: hidden; color: inherit; cursor: pointer;
   box-shadow: 0 1px 4px rgba(0,0,0,.06);
 }
+.kaart:active { border-color: #b91c1c; }
+.kaart:focus-visible { outline: 3px solid #b91c1c; outline-offset: 2px; }
 .kaart .foto-wrap { position: relative; }
 .kaart .foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #f3ead2; }
 .kaart.verkocht .foto { filter: grayscale(.75); opacity: .65; }
@@ -88,25 +90,77 @@ h1 { font-size: 32px; margin: 2px 2px 4px; color: #b91c1c; }
   font-size: 15px; padding: 5px 42px; box-shadow: 0 2px 6px rgba(0,0,0,.35);
   pointer-events: none;
 }
+.te-koop-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: #16a34a; color: #fff; font-weight: 900; letter-spacing: .08em;
+  font-size: 13px; padding: 5px 12px; border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3); pointer-events: none;
+}
 .kaart-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .kaart-titel { font-size: 17px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
 .kaart-nummer { color: #b45309; font-weight: 800; font-size: 14px; }
 .kaart-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #6b6350; font-size: 14px; }
 .sold-datum { color: #b91c1c; font-size: 13px; font-weight: 700; }
-.kaart-knoppen { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-.sold-btn {
-  flex: 1; background: #fff; border: 2px solid #fca5a5; color: #b91c1c;
-  border-radius: 12px; padding: 10px 8px; font: inherit; font-weight: 900;
-  font-size: 15px; letter-spacing: .06em; cursor: pointer; min-height: 44px;
+/* SOLD-toggle: alleen in het formulier, na aanklikken van een set */
+.sold-rij { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.sold-toggle-btn {
+  background: #fff; border: 2px solid #fca5a5; color: #b91c1c;
+  border-radius: 12px; padding: 12px 18px; font: inherit; font-weight: 900;
+  font-size: 16px; letter-spacing: .04em; cursor: pointer; min-height: 48px;
 }
-.sold-btn:active { background: #fef2f2; }
-.sold-btn.is-sold { background: #b91c1c; border-color: #b91c1c; color: #fff; }
-.bewerk-btn {
-  flex: none; background: #fff; border: 2px solid #e3d5ae; color: #44403c;
-  border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700;
-  font-size: 15px; cursor: pointer; min-height: 44px;
+.sold-toggle-btn:active { background: #fef2f2; }
+.sold-toggle-btn.is-sold { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.te-koop-toggle-btn {
+  background: #fff; border: 2px solid #86efac; color: #166534;
+  border-radius: 12px; padding: 12px 18px; font: inherit; font-weight: 900;
+  font-size: 16px; letter-spacing: .02em; cursor: pointer; min-height: 48px;
 }
-.bewerk-btn:active { border-color: #b91c1c; }
+.te-koop-toggle-btn:active { background: #f0fdf4; }
+.te-koop-toggle-btn.is-te-koop { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+/* Nummers invullen */
+.nummers-btn {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  width: 100%; text-align: left; margin-bottom: 12px;
+  background: #fff; border: 2px dashed #e3d5ae; color: #44403c;
+  border-radius: 14px; padding: 12px 16px; font: inherit;
+  font-weight: 800; font-size: 16px; cursor: pointer; min-height: 48px;
+}
+.nummers-btn span { color: #9a8f74; font-weight: 600; font-size: 14px; }
+.nummers-btn:active { border-color: #b91c1c; }
+.nummer-voortgang { font-weight: 800; color: #b91c1c; font-size: 17px; margin: 4px 2px 12px; }
+.klaar-btn { margin-bottom: 14px; }
+.nummer-lijst { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.nummer-rij-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 2px solid #eadfc0; border-radius: 16px; padding: 10px 12px;
+}
+.nummer-rij-item.gedaan { border-color: #86efac; background: #f0fdf4; }
+.nummer-thumb {
+  flex: none; width: 64px; height: 64px; object-fit: cover;
+  border-radius: 12px; background: #f3ead2;
+}
+.nummer-thumb.geen {
+  display: flex; align-items: center; justify-content: center;
+  color: #92400e; font-weight: 800; font-size: 14px; background: #fef3c7;
+}
+.nummer-info { flex: 1; min-width: 0; }
+.nummer-naam { font-weight: 800; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.nummer-resultaat { margin: 4px 0 0; font-size: 14px; font-weight: 700; min-height: 0; }
+.nummer-resultaat:empty { display: none; }
+.nummer-resultaat.ok { color: #166534; }
+.nummer-resultaat.fout { color: #9f1239; }
+.nummer-resultaat.bezig, .nummer-resultaat.neutraal { color: #6b6350; }
+.nummer-invoer {
+  flex: none; width: 118px; font: inherit; font-size: 18px; font-weight: 800;
+  letter-spacing: .03em; padding: 12px 10px; text-align: center;
+  border: 2px solid #e3d5ae; border-radius: 12px; background: #fff; color: inherit;
+}
+.nummer-invoer:focus { border-color: #b91c1c; outline: none; }
+@media (max-width: 420px) {
+  .nummer-thumb { width: 52px; height: 52px; }
+  .nummer-invoer { width: 104px; font-size: 17px; }
+}
 
 /* Formulier (toevoegen/bewerken) */
 .formulier-paneel {
@@ -129,8 +183,17 @@ h1 { font-size: 32px; margin: 2px 2px 4px; color: #b91c1c; }
   flex: none; display: inline-flex; align-items: center; background: #fef3c7;
   border: 2px solid #fcd34d; color: #92400e; border-radius: 12px;
   padding: 0 14px; font: inherit; font-weight: 800; font-size: 15px;
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; min-height: 48px;
 }
+.zoek-op-btn:disabled, .bewaar-btn:disabled { opacity: .6; cursor: wait; }
+.info-status {
+  margin: 10px 0 0; border-radius: 12px; padding: 10px 14px;
+  font-size: 15px; font-weight: 700; line-height: 1.45;
+  background: #fef3c7; border: 2px solid #fcd34d; color: #92400e;
+}
+.info-status.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+.info-status.fout { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+.info-status[hidden] { display: none; }
 .formulier-knoppen { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .bewaar-btn {
   flex: 1 1 160px; background: #b91c1c; color: #fff; border: none; border-radius: 12px;
