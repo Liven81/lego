@@ -21,14 +21,30 @@ Live: https://liven81.github.io/lego/
   op een SOLD-set zet hem terug in bezit. Te-koop-sets tellen mee in de
   statistieken "sets in bezit" en "stukken in bezit".
 - Set toevoegen met alleen een legonummer volstaat: de app haalt naam, aantal
-  stukken, thema en foto zelf op uit `catalogus.json` en vult alles in. In het
-  formulier kan dat ook expliciet met de knop "Haal info op". Een bestaande
-  (Nederlandse) naam wordt nooit overschreven; stukken en thema worden met de
-  officiële waarden bijgewerkt en de foto wordt altijd de officiële
-  catalogusfoto, zodat alle sets dezelfde soort foto hebben (er is geen
-  handmatig foto-URL-veld meer). Sets zonder nummer houden hun Wix-foto tot
-  het nummer toegewezen is; heeft de catalogus geen foto voor een nummer, dan
-  blijft de bestaande foto staan en zegt de app dat.
+  stukken, thema, leeftijd en foto zelf op uit `catalogus.json` en vult alles
+  in. In het formulier kan dat ook expliciet met de knop "Haal info op". Een
+  bestaande (Nederlandse) naam wordt nooit overschreven; stukken en thema
+  worden met de officiële waarden bijgewerkt en de foto wordt altijd de
+  officiële catalogusfoto, zodat alle sets dezelfde soort foto hebben (er is
+  geen handmatig foto-URL-veld meer). Leeftijd: leeg wordt officieel
+  ingevuld ("6+", "18+", ...), een bestaande notatie waarvan het begincijfer
+  klopt met de officiële minimumleeftijd blijft staan ("6-12" bij 6+), en
+  een afwijkende leeftijd wordt rechtgezet met een melding. Sets zonder
+  nummer houden hun foto tot het nummer toegewezen is; heeft de catalogus
+  geen foto of leeftijd voor een nummer, dan blijft de bestaande waarde
+  staan en zegt de app dat.
+- Foto's staan volledig en onbijgesneden in het overzicht (vierkant kader,
+  witte achtergrond), en bovenaan de geopende set staat dezelfde foto nog
+  eens groot, met SOLD-/TE KOOP-badge als die van toepassing is.
+- "Sets als te koop markeren" in de footer: setnummers plakken (één per
+  regel of komma-gescheiden) en in één keer als te koop markeren, met
+  melding hoeveel gemarkeerd zijn, hoeveel er al te koop stonden en welke
+  nummers niet in de collectie gevonden zijn.
+- Knop "Foto's en leeftijd bijwerken": haalt in één tik voor alle sets met
+  nummer de officiële foto op en kijkt de leeftijd na, met voortgang en een
+  eindmelding met aantallen (bijgewerkt, zonder nummer overgeslagen, nummer
+  niet gevonden, geen leeftijd/foto in de catalogus). Alleen echt gewijzigde
+  sets syncen mee.
 - "Nummers invullen": compacte lijst van de sets in bezit zonder nummer, één
   invoerveld per set. Nummer invoeren bewaart meteen, haalt thema/stukken op en
   toont per rij het resultaat, met voortgangsteller (x van 108).
@@ -62,9 +78,19 @@ catalogus-downloads (`sets.csv.gz` + `themes.csv.gz` van
 cdn.rebrickable.com/media/downloads/; geen API-key nodig en de downloads-pagina
 staat gebruik voor elk doel toe). De Rebrickable-API zelf vereist een key en die
 hoort niet in deze publieke repo/app. Per basis-setnummer staan naam, aantal
-stukken, wortelthema en foto-URL in het bestand (29.115 sleutels, 1,73 MB,
-±551 KB gzip). Verversen kan Muse met `~/workspace/lego/genereer-catalogus.py`
-(staat bewust niet in de repo) en daarna `catalogus.json` opnieuw pushen.
+stukken, wortelthema en foto-URL in het bestand (29.116 sleutels, 1,85 MB,
+±560 KB gzip).
+De minimumleeftijd per set komt uit de Brickset-gegevens in het open
+R-package `jbryer/brickset` (dataset `legosets`, 1970-2025, velden `number`,
+`numberVariant`, `agerange_min`), meegeleverd in het CRAN-pakket
+`brickset_2026.0.0` zodat er geen Brickset-account of API-key nodig is;
+Rebrickable's `sets.csv` heeft zelf geen leeftijd. Dekking: 9.649
+nummer+variant-combinaties met leeftijd uit 21.546 Brickset-rijen, goed voor
+9.321 van de 29.116 catalogussleutels (vooral moderne sets; oudere sets en
+promoties missen vaak een leeftijd). Steekproef: 75192 = 16+, 10280 = 18+,
+41033 = 6+. Verversen kan Muse met `~/workspace/lego/genereer-catalogus.py`
+(staat bewust niet in de repo; parseert `legosets.rda` met het Python-pakket
+`rdata`) en daarna `catalogus.json` opnieuw pushen.
 
 ## Onderdelen (ontbrekende blokjes op artikelnummer)
 
@@ -79,6 +105,13 @@ URL-patroon voor. Verversen kan Muse met
 opnieuw pushen.
 
 ## Versies
+
+- v1.3 (27 december 2026): leeftijd automatisch invullen op setnummer (uit
+  Brickset-gegevens in de catalogus; bestaande "6-12"-notatie blijft staan
+  als het begincijfer klopt, afwijkende leeftijd wordt rechtgezet met
+  melding); knop "Foto's en leeftijd bijwerken" voor alle sets met nummer
+  tegelijk, met voortgang en eindmelding; foto's volledig en onbijgesneden
+  in het overzicht en groot bovenaan de geopende set.
 
 - v1.2 (27 december 2026): sorteren op setnummer; ontbrekende blokjes per set
   op artikelnummer met automatische naam/kleur uit de onderdelen-catalogus;
