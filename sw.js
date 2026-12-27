@@ -1,7 +1,7 @@
 // Lego service worker: netwerk eerst (altijd de nieuwste versie als er
 // verbinding is), cache als terugval zodat de app ook offline opent.
 const CACHE = "lego-v1.3";
-const BESTANDEN = ["./", "index.html", "style.css?v=5", "app.js?v=5", "manifest.json", "sets.json", "icon-192.png?v=1", "icon-512.png?v=1"];
+const BESTANDEN = ["./", "index.html", "style.css?v=6", "app.js?v=6", "manifest.json", "sets.json", "icon-192.png?v=1", "icon-512.png?v=1"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(BESTANDEN)).then(() => self.skipWaiting()));
