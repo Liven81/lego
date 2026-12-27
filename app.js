@@ -7,7 +7,7 @@
 // Rebrickable's publieke catalogus-downloads (geen API-key in de app);
 // zie README en ~/workspace/lego/genereer-catalogus.py /
 // genereer-onderdelen.py om te verversen.
-const APP_VERSIE = "1.3";
+const APP_VERSIE = "1.3.1";
 const SUPABASE_URL = "https://ckxgvhslgofmyylrztpp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gAdpyJCQJK3Zad65WCEhwg_Glq5Xs8T";
 
@@ -39,8 +39,6 @@ let onderdelen = null;
 let onderdelenBelofte = null;
 let formulierFotoUrl = null; // foto van de geopende set (niet handmatig bewerkbaar)
 let ontbrekendStatus = null; // {soort, tekst} in de ontbrekende-blokjes-sectie
-let bulkStatus = null; // {soort, tekst} resultaat van foto+leeftijd-bulkactie
-let bulkBezig = false;
 // Supabase-kolommen die Lieven nog moet toevoegen met een SQL-blok; de sync
 // degradeert netjes zolang ze ontbreken (zie upsertRijen/pasCloudToe).
 const OPTIONELE_KOLOMMEN = [
@@ -493,8 +491,6 @@ function render() {
     ${formulier ? formulierHtml() : ""}
     ${zonderNummer ? `<button type="button" class="nummers-btn" id="nummers-btn">Nummers invullen <span>${zonderNummer} ${zonderNummer === 1 ? "set" : "sets"} in bezit zonder nummer</span></button>` : ""}
     ${bestelKnopHtml()}
-    <button type="button" class="nummers-btn bulk-btn" id="bulk-btn"${bulkBezig ? " disabled" : ""}>Foto's en leeftijd bijwerken <span>officiële foto en leeftijd ophalen voor alle sets met nummer</span></button>
-    <p class="info-status bulk-status${bulkStatus && bulkStatus.soort ? " " + esc(bulkStatus.soort) : ""}" id="bulk-status"${bulkStatus ? "" : " hidden"}>${bulkStatus ? esc(bulkStatus.tekst) : ""}</p>
     <div class="zoekrij">
       <div class="zoekveld">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -521,112 +517,6 @@ function render() {
   `;
   koppelEvents();
 }
-/* ---------- Bulk: foto + leeftijd bijwerken voor alle sets ---------- */
-// Eén tik haalt voor elke set met nummer de officiële catalogusfoto op en
-// kijkt de leeftijd na (leeftijdBeslissing). Alleen foto en leeftijd worden
-// bijgewerkt; naam/stukken/thema blijven zoals ze zijn. Sync-mutaties
-// alleen voor sets die echt veranderen.
-async function werkFotoLeeftijdBij() {
-  if (bulkBezig) return;
-  if (formulier) {
-    toast("Sluit eerst de geopende set, dan kan de bulkactie draaien.");
-    scrollNaar(document.getElementById("formulier-paneel"));
-    return;
-  }
-  const scroll = window.scrollY || 0;
-  bulkBezig = true;
-  const knop = document.getElementById("bulk-btn");
-  const statusEl = document.getElementById("bulk-status");
-  const toonVoortgang = (tekst) => {
-    if (statusEl) {
-      statusEl.className = "info-status bulk-status bezig";
-      statusEl.textContent = tekst;
-      statusEl.hidden = false;
-    }
-    if (knop) knop.disabled = true;
-  };
-  toonVoortgang("Catalogus laden…");
-  let cat = null;
-  try {
-    cat = await laadCatalogus();
-  } catch (e) {
-    bulkBezig = false;
-    bulkStatus = { soort: "fout", tekst:
-      "De catalogus kon niet geladen worden (offline?). Er is niets bijgewerkt; probeer opnieuw met verbinding." };
-    render();
-    window.scrollTo(0, scroll);
-    return;
-  }
-  const metNummer = sets.filter((set) => set.nummer);
-  const zonderNummer = sets.length - metNummer.length;
-  let fotoBijgewerkt = 0, leeftijdBijgewerkt = 0, geenLeeftijd = 0, geenFoto = 0;
-  const nietGevonden = [];
-  const gewijzigd = [];
-  for (let i = 0; i < metNummer.length; i++) {
-    const set = metNummer[i];
-    toonVoortgang(`Foto's en leeftijd bijwerken… ${i + 1} van ${metNummer.length} sets nagekeken.`);
-    if (i % 20 === 19) await new Promise((r) => setTimeout(r, 0));
-    const info = catalogusZoek(cat, set.nummer);
-    if (!info) {
-      nietGevonden.push(`${set.nummer} (${titelVan(set)})`);
-      continue;
-    }
-    let veranderd = false;
-    if (info.foto_url) {
-      if (set.foto_url !== info.foto_url) {
-        set.foto_url = info.foto_url;
-        fotoBijgewerkt++;
-        veranderd = true;
-      }
-    } else {
-      geenFoto++;
-    }
-    const beslissing = leeftijdBeslissing(set.leeftijd, info);
-    if (info.leeftijdMin == null) geenLeeftijd++;
-    if (beslissing.waarde !== (set.leeftijd || null)) {
-      set.leeftijd = beslissing.waarde;
-      leeftijdBijgewerkt++;
-      veranderd = true;
-    }
-    if (veranderd) gewijzigd.push(set);
-  }
-  for (const set of gewijzigd) {
-    set.updated_at = new Date().toISOString();
-    normaliseerSet(set);
-    syncMutatie({ actie: "upsert", set: { ...set } });
-  }
-  if (gewijzigd.length) bewaarSets();
-  bulkBezig = false;
-  const delen = [];
-  if (!gewijzigd.length && !nietGevonden.length && !zonderNummer)
-    delen.push("Alles klopt al: alle sets hebben de officiële foto en de juiste leeftijd.");
-  else {
-    delen.push(`${fotoBijgewerkt} ${fotoBijgewerkt === 1 ? "foto" : "foto's"} bijgewerkt, ` +
-      `${leeftijdBijgewerkt} ${leeftijdBijgewerkt === 1 ? "leeftijd" : "leeftijden"} bijgewerkt ` +
-      `(${metNummer.length} sets met nummer nagekeken).`);
-  }
-  if (zonderNummer)
-    delen.push(`${zonderNummer} ${zonderNummer === 1 ? "set" : "sets"} zonder nummer overgeslagen.`);
-  if (nietGevonden.length) {
-    const genoemd = nietGevonden.slice(0, 8).join(", ");
-    delen.push(`${nietGevonden.length} ${nietGevonden.length === 1 ? "nummer" : "nummers"} niet in de catalogus gevonden: ${genoemd}` +
-      (nietGevonden.length > 8 ? ` en nog ${nietGevonden.length - 8}` : "") + ".");
-  }
-  if (geenLeeftijd)
-    delen.push(`Voor ${geenLeeftijd} ${geenLeeftijd === 1 ? "set" : "sets"} kent de catalogus geen leeftijd; de bestaande leeftijd blijft daar staan.`);
-  if (geenFoto)
-    delen.push(`Voor ${geenFoto} ${geenFoto === 1 ? "set" : "sets"} heeft de catalogus geen foto; de bestaande foto blijft daar staan.`);
-  bulkStatus = {
-    soort: nietGevonden.length ? "fout" : "ok",
-    tekst: delen.join(" ")
-  };
-  render();
-  window.scrollTo(0, scroll);
-  toast(gewijzigd.length
-    ? `Foto's en leeftijd bijgewerkt (${gewijzigd.length} ${gewijzigd.length === 1 ? "set" : "sets"} gewijzigd).`
-    : "Foto's en leeftijd nagekeken: niets te wijzigen.");
-}
-
 /* ---------- Bestellijst ontbrekende blokjes ---------- */
 // Gegroepeerd per artikelnummer + kleur, met de verdeling per set eronder,
 // zodat alles in één keer besteld en bij levering per set verdeeld kan worden.
@@ -1028,8 +918,6 @@ function koppelEvents() {
     window.scrollTo(0, 0);
     laadCatalogus().catch(() => { /* lookup meldt het zelf */ });
   });
-  const bulkBtn = document.getElementById("bulk-btn");
-  if (bulkBtn) bulkBtn.addEventListener("click", werkFotoLeeftijdBij);
   const bestelBtn = document.getElementById("bestel-btn");
   if (bestelBtn && !bestelBtn.disabled) bestelBtn.addEventListener("click", () => {
     scrollVoorModus = window.scrollY || 0;
@@ -1465,85 +1353,6 @@ function verwijderSet(id) {
   sluitFormulier(null);
   toast(set ? `“${titelVan(set)}” verwijderd.` : "Set verwijderd.");
 }
-
-/* ---------- Bulk: sets als te koop markeren op nummer ---------- */
-// Nummers plakken (één per regel of komma-gescheiden) en in één keer als
-// te koop markeren. Match op basisnummer (variant na het streepje telt
-// niet mee); zelfde wederzijdse uitsluiting als de toggle in de set.
-function basisNummer(nummer) {
-  return String(nummer || "").trim().toLowerCase().replace(/-\d+$/, "");
-}
-function markeerTeKoopBulk() {
-  const veld = document.getElementById("te-koop-nummers");
-  const meldingEl = document.getElementById("te-koop-melding");
-  const knop = document.getElementById("te-koop-markeer");
-  if (!veld || !meldingEl || (knop && knop.disabled)) return;
-  const toon = (tekst, soort) => {
-    meldingEl.textContent = tekst;
-    meldingEl.className = "backup-melding" + (soort === "fout" ? " fout" : "");
-    meldingEl.hidden = false;
-  };
-  if (formulier) {
-    toon("Sluit eerst de geopende set, dan kan het markeren draaien.", "fout");
-    scrollNaar(document.getElementById("formulier-paneel"));
-    return;
-  }
-  const tokens = veld.value.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean);
-  const nummers = [...new Set(tokens.map(basisNummer))];
-  if (!nummers.length) {
-    toon("Plak eerst één of meer setnummers in het tekstvak.", "fout");
-    veld.focus();
-    return;
-  }
-  const ongeldig = nummers.filter((n) => !/^[\dA-Za-z-]+$/.test(n));
-  if (ongeldig.length) {
-    toon(`Deze invoer klopt niet als setnummer: ${ongeldig.join(", ")}. Er is niets gemarkeerd.`, "fout");
-    return;
-  }
-  if (knop) knop.disabled = true;
-  const scroll = window.scrollY || 0;
-  let gemarkeerd = 0, alTeKoop = 0;
-  const nietGevonden = [];
-  const gewijzigd = [];
-  for (const nummer of nummers) {
-    const treffers = sets.filter((set) => basisNummer(set.nummer) === nummer);
-    if (!treffers.length) {
-      nietGevonden.push(nummer);
-      continue;
-    }
-    for (const set of treffers) {
-      if (set.te_koop && !set.sold) {
-        alTeKoop++;
-      } else {
-        set.te_koop = true;
-        set.sold = false;
-        gemarkeerd++;
-        gewijzigd.push(set);
-      }
-    }
-  }
-  for (const set of gewijzigd) {
-    set.updated_at = new Date().toISOString();
-    normaliseerSet(set);
-    syncMutatie({ actie: "upsert", set: { ...set } });
-  }
-  if (gewijzigd.length) bewaarSets();
-  const delen = [
-    `${gemarkeerd} ${gemarkeerd === 1 ? "set" : "sets"} als te koop gemarkeerd.`
-  ];
-  if (alTeKoop)
-    delen.push(`${alTeKoop} ${alTeKoop === 1 ? "stond" : "stonden"} al te koop.`);
-  if (nietGevonden.length)
-    delen.push(`Niet in je collectie gevonden: ${nietGevonden.join(", ")}.`);
-  toon(delen.join(" "), nietGevonden.length ? "fout" : "ok");
-  if (gemarkeerd + alTeKoop > 0) veld.value = "";
-  if (knop) knop.disabled = false;
-  render();
-  window.scrollTo(0, scroll);
-  toast(delen[0]);
-}
-document.getElementById("te-koop-markeer")
-  .addEventListener("click", markeerTeKoopBulk);
 
 /* ---------- Versiecontrole ---------- */
 function versieNieuwER(a, b) {
