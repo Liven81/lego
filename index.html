@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lego">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="update-banner" class="update-banner" hidden>
@@ -48,6 +48,41 @@
       </div>
     </div>
   </div>
+  <div class="te-koop-bulk">
+    <p class="sync-titel">Sets als te koop markeren</p>
+    <p class="backup-uitleg">Plak setnummers (één per regel of komma-gescheiden)
+    en markeer ze in één keer als te koop. De nummers hieronder staan alvast klaar.</p>
+    <textarea id="te-koop-nummers" rows="6" autocomplete="off" spellcheck="false"
+      aria-label="Setnummers om als te koop te markeren">41689
+41705
+41707
+41710
+41716
+41719
+41927
+42116
+42165
+43105
+60107
+60108
+60148
+60150
+60154
+60181
+60222
+60267
+70684
+71360
+75324
+76219
+76442
+76895
+76908</textarea>
+    <div class="backup-knoppen">
+      <button type="button" id="te-koop-markeer">Markeer als te koop</button>
+    </div>
+    <p class="backup-melding" id="te-koop-melding" hidden></p>
+  </div>
   <div class="backup">
     <p class="backup-uitleg">Back-up van je collectie, als extra vangnet naast de sync.</p>
     <div class="backup-knoppen">
@@ -62,6 +97,6 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
