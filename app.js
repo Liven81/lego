@@ -2,12 +2,12 @@
 // Supabase (project "Vocabulaire", tabel lego_sets) zodra ingelogd.
 // Zelfde patronen als de Recepten-app: offline wachtrij, eerste merge
 // als union, daarna cloud als bron van waarheid.
-// Setinfo (naam/stukken/thema/foto) komt uit catalogus.json en onderdeelinfo
+// Setinfo (naam/stukken/thema/foto/leeftijd) komt uit catalogus.json en onderdeelinfo
 // (naam/kleur op artikelnummer) uit onderdelen.json, beide gegenereerd uit
 // Rebrickable's publieke catalogus-downloads (geen API-key in de app);
 // zie README en ~/workspace/lego/genereer-catalogus.py /
 // genereer-onderdelen.py om te verversen.
-const APP_VERSIE = "1.2.1";
+const APP_VERSIE = "1.3";
 const SUPABASE_URL = "https://ckxgvhslgofmyylrztpp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gAdpyJCQJK3Zad65WCEhwg_Glq5Xs8T";
 
@@ -39,6 +39,8 @@ let onderdelen = null;
 let onderdelenBelofte = null;
 let formulierFotoUrl = null; // foto van de geopende set (niet handmatig bewerkbaar)
 let ontbrekendStatus = null; // {soort, tekst} in de ontbrekende-blokjes-sectie
+let bulkStatus = null; // {soort, tekst} resultaat van foto+leeftijd-bulkactie
+let bulkBezig = false;
 // Supabase-kolommen die Lieven nog moet toevoegen met een SQL-blok; de sync
 // degradeert netjes zolang ze ontbreken (zie upsertRijen/pasCloudToe).
 const OPTIONELE_KOLOMMEN = [
@@ -167,16 +169,40 @@ function catalogusZoek(cat, invoer) {
     if (basis !== schoon && cat.sets[basis]) sleutel = basis;
   }
   if (!sleutel) return null;
-  const [naam, stukken, themaIndex, fotoPad] = cat.sets[sleutel];
+  const [naam, stukken, themaIndex, fotoPad, leeftijdMin] = cat.sets[sleutel];
   return {
     sleutel, naam: naam || "", stukken: stukken == null ? null : Number(stukken),
     thema: themaIndex == null ? null : (cat.themas[themaIndex] || null),
-    foto_url: fotoPad ? "https://cdn.rebrickable.com/media/sets/" + fotoPad + ".jpg" : null
+    foto_url: fotoPad ? "https://cdn.rebrickable.com/media/sets/" + fotoPad + ".jpg" : null,
+    leeftijdMin: leeftijdMin == null ? null : Number(leeftijdMin),
+    leeftijd: leeftijdMin == null ? null : Number(leeftijdMin) + "+"
   };
 }
 async function haalSetInfoOp(nummer) {
   const cat = await laadCatalogus();
   return catalogusZoek(cat, nummer);
+}
+// Leeftijdregel (Lieven, 27-12-2026): leeg veld wordt officieel ingevuld;
+// een bestaande notatie waarvan het begincijfer klopt met de officiële
+// minimumleeftijd blijft staan ("6-12" bij officieel 6+); wijkt het
+// begincijfer af, dan wordt de officiële leeftijd gezet. Kent de catalogus
+// geen leeftijd, dan blijft de bestaande waarde staan.
+function leeftijdBeslissing(bestaand, info) {
+  const huidig = String(bestaand || "").trim();
+  if (!info || info.leeftijdMin == null)
+    return { waarde: huidig || null, actie: "geen-info" };
+  if (!huidig) return { waarde: info.leeftijd, actie: "gevuld" };
+  const m = huidig.match(/\d+/);
+  if (m && parseInt(m[0], 10) === info.leeftijdMin)
+    return { waarde: huidig, actie: "behouden" };
+  return { waarde: info.leeftijd, actie: "rechtgezet" };
+}
+function leeftijdMelding(beslissing, info) {
+  if (!info || info.leeftijdMin == null)
+    return " Voor dit nummer kent de catalogus geen leeftijd; de bestaande leeftijd blijft staan.";
+  if (beslissing.actie === "rechtgezet")
+    return ` Leeftijd rechtgezet naar officieel ${info.leeftijd}.`;
+  return ` Leeftijd ${beslissing.waarde}.`;
 }
 
 /* ---------- Onderdelen (ontbrekende blokjes op artikelnummer) ---------- */
@@ -349,6 +375,36 @@ function ontbrekendSectieHtml(set) {
     <p class="info-status${ontbrekendStatus && ontbrekendStatus.soort ? " " + esc(ontbrekendStatus.soort) : ""}" id="o-status"${ontbrekendStatus ? "" : " hidden"}>${ontbrekendStatus ? esc(ontbrekendStatus.tekst) : ""}</p>
   </div>`;
 }
+// Grote foto bovenaan de geopende set: dezelfde bron als de kaart
+// (foto_url heeft voorrang), onbijgesneden. Geen foto = geen leeg kader.
+function formulierFotoHtml(set) {
+  const bron = formulierFotoUrl || (set ? set.foto : null);
+  if (!bron) return "";
+  const verkocht = !!(set && set.sold);
+  const teKoop = !!(set && set.te_koop && !set.sold);
+  return `<div class="formulier-foto-wrap${verkocht ? " verkocht" : ""}" id="formulier-foto-wrap">
+    <img class="formulier-foto" src="${esc(bron)}" alt="${esc(set ? titelVan(set) : "Setfoto")}">
+    ${verkocht ? '<span class="sold-badge">SOLD</span>' : ""}${teKoop ? '<span class="te-koop-badge">TE KOOP</span>' : ""}
+  </div>`;
+}
+function werkFormulierFotoBij() {
+  const paneel = document.getElementById("formulier-paneel");
+  if (!paneel) return;
+  const set = formulier && formulier.id
+    ? sets.find((x) => x.id === formulier.id) : null;
+  const html = formulierFotoHtml(set);
+  const oud = document.getElementById("formulier-foto-wrap");
+  if (oud && html) {
+    const houder = document.createElement("div");
+    houder.innerHTML = html;
+    oud.replaceWith(houder.firstElementChild);
+  } else if (oud && !html) {
+    oud.remove();
+  } else if (!oud && html) {
+    const kop = paneel.querySelector("h2");
+    if (kop) kop.insertAdjacentHTML("afterend", html);
+  }
+}
 function formulierHtml() {
   const bestaand = formulier && formulier.id
     ? sets.find((s) => s.id === formulier.id) : null;
@@ -357,6 +413,7 @@ function formulierHtml() {
   };
   return `<section class="formulier-paneel" id="formulier-paneel">
     <h2>${bestaand ? "Set bewerken" : "Set toevoegen"}</h2>
+    ${formulierFotoHtml(bestaand)}
     <div class="veld">
       <label for="f-nummer">Legonummer <span class="hint">(bv. 75192 — alleen het nummer volstaat, de rest vult de app zelf in)</span></label>
       <div class="nummer-rij">
@@ -436,6 +493,8 @@ function render() {
     ${formulier ? formulierHtml() : ""}
     ${zonderNummer ? `<button type="button" class="nummers-btn" id="nummers-btn">Nummers invullen <span>${zonderNummer} ${zonderNummer === 1 ? "set" : "sets"} in bezit zonder nummer</span></button>` : ""}
     ${bestelKnopHtml()}
+    <button type="button" class="nummers-btn bulk-btn" id="bulk-btn"${bulkBezig ? " disabled" : ""}>Foto's en leeftijd bijwerken <span>officiële foto en leeftijd ophalen voor alle sets met nummer</span></button>
+    <p class="info-status bulk-status${bulkStatus && bulkStatus.soort ? " " + esc(bulkStatus.soort) : ""}" id="bulk-status"${bulkStatus ? "" : " hidden"}>${bulkStatus ? esc(bulkStatus.tekst) : ""}</p>
     <div class="zoekrij">
       <div class="zoekveld">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -462,6 +521,112 @@ function render() {
   `;
   koppelEvents();
 }
+/* ---------- Bulk: foto + leeftijd bijwerken voor alle sets ---------- */
+// Eén tik haalt voor elke set met nummer de officiële catalogusfoto op en
+// kijkt de leeftijd na (leeftijdBeslissing). Alleen foto en leeftijd worden
+// bijgewerkt; naam/stukken/thema blijven zoals ze zijn. Sync-mutaties
+// alleen voor sets die echt veranderen.
+async function werkFotoLeeftijdBij() {
+  if (bulkBezig) return;
+  if (formulier) {
+    toast("Sluit eerst de geopende set, dan kan de bulkactie draaien.");
+    scrollNaar(document.getElementById("formulier-paneel"));
+    return;
+  }
+  const scroll = window.scrollY || 0;
+  bulkBezig = true;
+  const knop = document.getElementById("bulk-btn");
+  const statusEl = document.getElementById("bulk-status");
+  const toonVoortgang = (tekst) => {
+    if (statusEl) {
+      statusEl.className = "info-status bulk-status bezig";
+      statusEl.textContent = tekst;
+      statusEl.hidden = false;
+    }
+    if (knop) knop.disabled = true;
+  };
+  toonVoortgang("Catalogus laden…");
+  let cat = null;
+  try {
+    cat = await laadCatalogus();
+  } catch (e) {
+    bulkBezig = false;
+    bulkStatus = { soort: "fout", tekst:
+      "De catalogus kon niet geladen worden (offline?). Er is niets bijgewerkt; probeer opnieuw met verbinding." };
+    render();
+    window.scrollTo(0, scroll);
+    return;
+  }
+  const metNummer = sets.filter((set) => set.nummer);
+  const zonderNummer = sets.length - metNummer.length;
+  let fotoBijgewerkt = 0, leeftijdBijgewerkt = 0, geenLeeftijd = 0, geenFoto = 0;
+  const nietGevonden = [];
+  const gewijzigd = [];
+  for (let i = 0; i < metNummer.length; i++) {
+    const set = metNummer[i];
+    toonVoortgang(`Foto's en leeftijd bijwerken… ${i + 1} van ${metNummer.length} sets nagekeken.`);
+    if (i % 20 === 19) await new Promise((r) => setTimeout(r, 0));
+    const info = catalogusZoek(cat, set.nummer);
+    if (!info) {
+      nietGevonden.push(`${set.nummer} (${titelVan(set)})`);
+      continue;
+    }
+    let veranderd = false;
+    if (info.foto_url) {
+      if (set.foto_url !== info.foto_url) {
+        set.foto_url = info.foto_url;
+        fotoBijgewerkt++;
+        veranderd = true;
+      }
+    } else {
+      geenFoto++;
+    }
+    const beslissing = leeftijdBeslissing(set.leeftijd, info);
+    if (info.leeftijdMin == null) geenLeeftijd++;
+    if (beslissing.waarde !== (set.leeftijd || null)) {
+      set.leeftijd = beslissing.waarde;
+      leeftijdBijgewerkt++;
+      veranderd = true;
+    }
+    if (veranderd) gewijzigd.push(set);
+  }
+  for (const set of gewijzigd) {
+    set.updated_at = new Date().toISOString();
+    normaliseerSet(set);
+    syncMutatie({ actie: "upsert", set: { ...set } });
+  }
+  if (gewijzigd.length) bewaarSets();
+  bulkBezig = false;
+  const delen = [];
+  if (!gewijzigd.length && !nietGevonden.length && !zonderNummer)
+    delen.push("Alles klopt al: alle sets hebben de officiële foto en de juiste leeftijd.");
+  else {
+    delen.push(`${fotoBijgewerkt} ${fotoBijgewerkt === 1 ? "foto" : "foto's"} bijgewerkt, ` +
+      `${leeftijdBijgewerkt} ${leeftijdBijgewerkt === 1 ? "leeftijd" : "leeftijden"} bijgewerkt ` +
+      `(${metNummer.length} sets met nummer nagekeken).`);
+  }
+  if (zonderNummer)
+    delen.push(`${zonderNummer} ${zonderNummer === 1 ? "set" : "sets"} zonder nummer overgeslagen.`);
+  if (nietGevonden.length) {
+    const genoemd = nietGevonden.slice(0, 8).join(", ");
+    delen.push(`${nietGevonden.length} ${nietGevonden.length === 1 ? "nummer" : "nummers"} niet in de catalogus gevonden: ${genoemd}` +
+      (nietGevonden.length > 8 ? ` en nog ${nietGevonden.length - 8}` : "") + ".");
+  }
+  if (geenLeeftijd)
+    delen.push(`Voor ${geenLeeftijd} ${geenLeeftijd === 1 ? "set" : "sets"} kent de catalogus geen leeftijd; de bestaande leeftijd blijft daar staan.`);
+  if (geenFoto)
+    delen.push(`Voor ${geenFoto} ${geenFoto === 1 ? "set" : "sets"} heeft de catalogus geen foto; de bestaande foto blijft daar staan.`);
+  bulkStatus = {
+    soort: nietGevonden.length ? "fout" : "ok",
+    tekst: delen.join(" ")
+  };
+  render();
+  window.scrollTo(0, scroll);
+  toast(gewijzigd.length
+    ? `Foto's en leeftijd bijgewerkt (${gewijzigd.length} ${gewijzigd.length === 1 ? "set" : "sets"} gewijzigd).`
+    : "Foto's en leeftijd nagekeken: niets te wijzigen.");
+}
+
 /* ---------- Bestellijst ontbrekende blokjes ---------- */
 // Gegroepeerd per artikelnummer + kleur, met de verdeling per set eronder,
 // zodat alles in één keer besteld en bij levering per set verdeeld kan worden.
@@ -731,9 +896,9 @@ function renderNummerModus() {
     .map((id) => sets.find((s) => s.id === id)).filter(Boolean);
   app.innerHTML = `
     <h1>Nummers invullen</h1>
-    <p class="subtitel">Vul per set het legonummer in. De app haalt er meteen thema en
-      aantal stukken bij; naam en foto blijven zoals ze zijn. Bewaren gebeurt vanzelf
-      zodra je het veld verlaat of op Enter drukt.</p>
+    <p class="subtitel">Vul per set het legonummer in. De app haalt er meteen thema,
+      aantal stukken, leeftijd en de officiële foto bij; je eigen naam blijft staan.
+      Bewaren gebeurt vanzelf zodra je het veld verlaat of op Enter drukt.</p>
     <p class="nummer-voortgang" id="nummer-voortgang">${esc(nummerVoortgangTekst())}</p>
     <button type="button" class="annuleer-btn klaar-btn" data-klaar>Klaar — terug naar overzicht</button>
     <div class="nummer-lijst">${rijen.map(nummerRijHtml).join("")}</div>
@@ -798,10 +963,13 @@ async function bewaarNummer(rij, invoer, gaNaarVolgende) {
   let info = null, catalogusFout = false;
   try { info = await haalSetInfoOp(nummer); } catch (e) { catalogusFout = true; }
   set.nummer = nummer;
+  let beslissing = null;
   if (info) {
     if (!set.naam) set.naam = info.naam;
     if (info.stukken != null) set.stukken = info.stukken;
     if (info.thema) set.thema = info.thema;
+    beslissing = leeftijdBeslissing(set.leeftijd, info);
+    set.leeftijd = beslissing.waarde;
     // Uniforme officiële catalogusfoto zodra het nummer bekend is.
     if (info.foto_url) set.foto_url = info.foto_url;
   }
@@ -812,6 +980,7 @@ async function bewaarNummer(rij, invoer, gaNaarVolgende) {
   if (info) {
     toon("ok", `✓ ${info.naam}${info.thema ? " — " + info.thema : ""}` +
       `${info.stukken != null ? ", " + getalNl(info.stukken) + " stukken" : ""}` +
+      leeftijdMelding(beslissing, info) +
       `${info.foto_url ? "" : " (geen officiële foto in de catalogus, bestaande foto behouden)"}`);
     const metaEl = rij.querySelector(".kaart-meta span");
     if (metaEl) {
@@ -859,6 +1028,8 @@ function koppelEvents() {
     window.scrollTo(0, 0);
     laadCatalogus().catch(() => { /* lookup meldt het zelf */ });
   });
+  const bulkBtn = document.getElementById("bulk-btn");
+  if (bulkBtn) bulkBtn.addEventListener("click", werkFotoLeeftijdBij);
   const bestelBtn = document.getElementById("bestel-btn");
   if (bestelBtn && !bestelBtn.disabled) bestelBtn.addEventListener("click", () => {
     scrollVoorModus = window.scrollY || 0;
@@ -911,12 +1082,18 @@ function vulInfoInFormulier(info) {
   if (!naamVeld.value.trim() && info.naam) naamVeld.value = info.naam;
   if (info.stukken != null) document.getElementById("f-stukken").value = info.stukken;
   if (info.thema) document.getElementById("f-thema").value = info.thema;
+  const leeftijdVeld = document.getElementById("f-leeftijd");
+  const beslissing = leeftijdBeslissing(leeftijdVeld.value, info);
+  leeftijdVeld.value = beslissing.waarde || "";
   if (info.foto_url) formulierFotoUrl = info.foto_url;
+  werkFormulierFotoBij();
+  return beslissing;
 }
-function gevondenTekst(info) {
+function gevondenTekst(info, beslissing) {
   return `Gevonden: ${info.naam}` +
     `${info.stukken != null ? " — " + getalNl(info.stukken) + " stukken" : ""}` +
     `${info.thema ? ", " + info.thema : ""}.` +
+    leeftijdMelding(beslissing, info) +
     (info.foto_url
       ? " De officiële catalogusfoto wordt gebruikt."
       : " Geen officiële foto in de catalogus; de bestaande foto blijft staan.");
@@ -934,8 +1111,8 @@ async function haalInfoInFormulier() {
       infoStatus(`Nummer ${nummer} niet gevonden in de catalogus. ` +
         "Je kan de gegevens handmatig invullen.", "fout");
     } else {
-      vulInfoInFormulier(info);
-      infoStatus(gevondenTekst(info), "ok");
+      const beslissing = vulInfoInFormulier(info);
+      infoStatus(gevondenTekst(info, beslissing), "ok");
     }
   } catch (e) {
     infoStatus("De catalogus kon niet geladen worden (offline?). " +
@@ -1130,7 +1307,7 @@ async function bewaarFormulier() {
   let nummer = document.getElementById("f-nummer").value.trim();
   let naam = document.getElementById("f-naam").value.trim();
   let stukkenTekst = document.getElementById("f-stukken").value.trim();
-  const leeftijd = document.getElementById("f-leeftijd").value.trim();
+  let leeftijd = document.getElementById("f-leeftijd").value.trim();
   let thema = document.getElementById("f-thema").value.trim();
   const bestaand = formulier.id ? sets.find((s) => s.id === formulier.id) : null;
 
@@ -1141,7 +1318,7 @@ async function bewaarFormulier() {
   // Alleen een nummer (of naam/stukken nog leeg): de app haalt zelf de
   // info op en vult alles in voor er bewaard wordt.
   let infoMelding = "";
-  if (nummer && (!naam || !stukkenTekst)) {
+  if (nummer && (!naam || !stukkenTekst || !leeftijd)) {
     const oudeTekst = bewaarBtn.textContent;
     bewaarBtn.disabled = true;
     bewaarBtn.textContent = "Info ophalen…";
@@ -1151,11 +1328,12 @@ async function bewaarFormulier() {
     bewaarBtn.disabled = false;
     bewaarBtn.textContent = oudeTekst;
     if (info) {
-      vulInfoInFormulier(info);
+      const beslissing = vulInfoInFormulier(info);
       naam = document.getElementById("f-naam").value.trim();
       stukkenTekst = document.getElementById("f-stukken").value.trim();
       thema = document.getElementById("f-thema").value.trim();
-      infoStatus(gevondenTekst(info), "ok");
+      leeftijd = document.getElementById("f-leeftijd").value.trim();
+      infoStatus(gevondenTekst(info, beslissing), "ok");
     } else if (!naam) {
       // Zonder naam en zonder catalogusinfo niet stil een lege set bewaren.
       infoStatus("", "");
@@ -1209,24 +1387,29 @@ function werkStatusDomBij(set) {
     teKoopKnop.setAttribute("aria-pressed", actief ? "true" : "false");
     teKoopKnop.textContent = actief ? "TE KOOP ✓ — niet meer te koop" : "Markeer als te koop";
   }
+  // Grote foto in het formulier: badges en verkocht-stand meteen mee.
+  const groteFoto = document.getElementById("formulier-foto-wrap");
+  if (groteFoto) groteFoto.classList.toggle("verkocht", set.sold);
   // Kaart, statistieken en filtertellers achter het formulier meteen bijwerken.
   const kaart = kaartElement(set.id);
+  const zetBadges = (wrap) => {
+    if (!wrap) return;
+    const zetBadge = (klasse, tekst, tonen) => {
+      const badge = wrap.querySelector("." + klasse);
+      if (tonen && !badge) {
+        const span = document.createElement("span");
+        span.className = klasse;
+        span.textContent = tekst;
+        wrap.appendChild(span);
+      } else if (!tonen && badge) badge.remove();
+    };
+    zetBadge("sold-badge", "SOLD", set.sold);
+    zetBadge("te-koop-badge", "TE KOOP", !!set.te_koop && !set.sold);
+  };
+  zetBadges(groteFoto);
   if (kaart) {
     kaart.classList.toggle("verkocht", set.sold);
-    const wrap = kaart.querySelector(".foto-wrap");
-    if (wrap) {
-      const zetBadge = (klasse, tekst, tonen) => {
-        const badge = wrap.querySelector("." + klasse);
-        if (tonen && !badge) {
-          const span = document.createElement("span");
-          span.className = klasse;
-          span.textContent = tekst;
-          wrap.appendChild(span);
-        } else if (!tonen && badge) badge.remove();
-      };
-      zetBadge("sold-badge", "SOLD", set.sold);
-      zetBadge("te-koop-badge", "TE KOOP", !!set.te_koop && !set.sold);
-    }
+    zetBadges(kaart.querySelector(".foto-wrap"));
   }
   const stats = statistieken();
   const getallen = app.querySelectorAll(".stat .getal");
@@ -1282,6 +1465,85 @@ function verwijderSet(id) {
   sluitFormulier(null);
   toast(set ? `“${titelVan(set)}” verwijderd.` : "Set verwijderd.");
 }
+
+/* ---------- Bulk: sets als te koop markeren op nummer ---------- */
+// Nummers plakken (één per regel of komma-gescheiden) en in één keer als
+// te koop markeren. Match op basisnummer (variant na het streepje telt
+// niet mee); zelfde wederzijdse uitsluiting als de toggle in de set.
+function basisNummer(nummer) {
+  return String(nummer || "").trim().toLowerCase().replace(/-\d+$/, "");
+}
+function markeerTeKoopBulk() {
+  const veld = document.getElementById("te-koop-nummers");
+  const meldingEl = document.getElementById("te-koop-melding");
+  const knop = document.getElementById("te-koop-markeer");
+  if (!veld || !meldingEl || (knop && knop.disabled)) return;
+  const toon = (tekst, soort) => {
+    meldingEl.textContent = tekst;
+    meldingEl.className = "backup-melding" + (soort === "fout" ? " fout" : "");
+    meldingEl.hidden = false;
+  };
+  if (formulier) {
+    toon("Sluit eerst de geopende set, dan kan het markeren draaien.", "fout");
+    scrollNaar(document.getElementById("formulier-paneel"));
+    return;
+  }
+  const tokens = veld.value.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean);
+  const nummers = [...new Set(tokens.map(basisNummer))];
+  if (!nummers.length) {
+    toon("Plak eerst één of meer setnummers in het tekstvak.", "fout");
+    veld.focus();
+    return;
+  }
+  const ongeldig = nummers.filter((n) => !/^[\dA-Za-z-]+$/.test(n));
+  if (ongeldig.length) {
+    toon(`Deze invoer klopt niet als setnummer: ${ongeldig.join(", ")}. Er is niets gemarkeerd.`, "fout");
+    return;
+  }
+  if (knop) knop.disabled = true;
+  const scroll = window.scrollY || 0;
+  let gemarkeerd = 0, alTeKoop = 0;
+  const nietGevonden = [];
+  const gewijzigd = [];
+  for (const nummer of nummers) {
+    const treffers = sets.filter((set) => basisNummer(set.nummer) === nummer);
+    if (!treffers.length) {
+      nietGevonden.push(nummer);
+      continue;
+    }
+    for (const set of treffers) {
+      if (set.te_koop && !set.sold) {
+        alTeKoop++;
+      } else {
+        set.te_koop = true;
+        set.sold = false;
+        gemarkeerd++;
+        gewijzigd.push(set);
+      }
+    }
+  }
+  for (const set of gewijzigd) {
+    set.updated_at = new Date().toISOString();
+    normaliseerSet(set);
+    syncMutatie({ actie: "upsert", set: { ...set } });
+  }
+  if (gewijzigd.length) bewaarSets();
+  const delen = [
+    `${gemarkeerd} ${gemarkeerd === 1 ? "set" : "sets"} als te koop gemarkeerd.`
+  ];
+  if (alTeKoop)
+    delen.push(`${alTeKoop} ${alTeKoop === 1 ? "stond" : "stonden"} al te koop.`);
+  if (nietGevonden.length)
+    delen.push(`Niet in je collectie gevonden: ${nietGevonden.join(", ")}.`);
+  toon(delen.join(" "), nietGevonden.length ? "fout" : "ok");
+  if (gemarkeerd + alTeKoop > 0) veld.value = "";
+  if (knop) knop.disabled = false;
+  render();
+  window.scrollTo(0, scroll);
+  toast(delen[0]);
+}
+document.getElementById("te-koop-markeer")
+  .addEventListener("click", markeerTeKoopBulk);
 
 /* ---------- Versiecontrole ---------- */
 function versieNieuwER(a, b) {
