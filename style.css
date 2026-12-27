@@ -100,7 +100,6 @@ h1 { font-size: 32px; margin: 2px 2px 4px; color: #b91c1c; }
 .kaart-titel { font-size: 17px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
 .kaart-nummer { color: #b45309; font-weight: 800; font-size: 14px; }
 .kaart-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #6b6350; font-size: 14px; }
-.sold-datum { color: #b91c1c; font-size: 13px; font-weight: 700; }
 /* SOLD-toggle: alleen in het formulier, na aanklikken van een set */
 .sold-rij { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
 .sold-toggle-btn {
@@ -258,6 +257,88 @@ h1 { font-size: 32px; margin: 2px 2px 4px; color: #b91c1c; }
 }
 .backup-melding.fout { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
 .backup-melding[hidden] { display: none; }
+
+/* Ontbrekende blokjes */
+.meta-ontbrekend { color: #9f1239; font-weight: 800; }
+.nummers-btn:disabled { opacity: .65; cursor: default; }
+.ontbrekend-sectie {
+  margin-top: 18px; border-top: 2px solid #eadfc0; padding-top: 14px;
+}
+.ontbrekend-sectie h3 { margin: 0 0 10px; font-size: 19px; color: #b91c1c; }
+.ontbrekend-totaal { color: #6b6350; font-size: 15px; font-weight: 700; }
+.ontbrekend-leeg { color: #6b6350; margin: 0 0 12px; font-size: 15px; }
+.ontbrekend-lijst { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.ontbrekend-rij {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #fdf6e3; border: 2px solid #eadfc0; border-radius: 14px; padding: 10px 12px;
+}
+.ontbrekend-info { flex: 1 1 200px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ontbrekend-artikel { font-weight: 900; font-size: 16px; letter-spacing: .02em; }
+.ontbrekend-naam { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.ontbrekend-kleur { color: #6b6350; font-size: 14px; font-weight: 600; }
+.besteld-badge {
+  background: #16a34a; color: #fff; font-weight: 900; letter-spacing: .06em;
+  font-size: 11px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.ontbrekend-aantal { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.ontbrekend-aantal button {
+  width: 44px; height: 44px; border-radius: 12px; border: 2px solid #e3d5ae;
+  background: #fff; color: #44403c; font: inherit; font-weight: 900; font-size: 20px; cursor: pointer;
+}
+.ontbrekend-aantal button:active { border-color: #b91c1c; }
+.ontbrekend-aantal .aantal-getal { min-width: 30px; text-align: center; font-weight: 900; font-size: 17px; }
+.ontbrekend-aantal .ontbrekend-verwijder { color: #be123c; border-color: #fecdd3; font-size: 16px; }
+.ontbrekend-toevoegrij { display: flex; gap: 8px; flex-wrap: wrap; }
+.ontbrekend-toevoegrij input {
+  font: inherit; font-size: 16px; padding: 12px; min-height: 48px;
+  border: 2px solid #e3d5ae; border-radius: 12px; background: #fff; color: inherit;
+}
+.ontbrekend-toevoegrij input:focus { border-color: #b91c1c; outline: none; }
+#o-artikel { flex: 2 1 150px; min-width: 0; font-weight: 800; letter-spacing: .03em; }
+#o-aantal { flex: 0 1 76px; width: 76px; text-align: center; }
+#o-kleur { flex: 1 1 130px; min-width: 0; }
+.ontbrekend-hint { color: #9a8f74; font-size: 13px; font-weight: 600; line-height: 1.5; margin: 10px 0 0; }
+.ontbrekend-sectie .info-status { margin-top: 10px; }
+
+/* Bestellijst */
+.bestel-kopieer {
+  background: #fff; border: 2px solid #eadfc0; border-radius: 16px;
+  padding: 14px; margin-bottom: 14px;
+}
+.bestel-vinkje {
+  display: flex; align-items: center; gap: 10px; font-weight: 700;
+  font-size: 15px; color: #44403c; margin-bottom: 12px; cursor: pointer;
+}
+.bestel-vinkje input { width: 22px; height: 22px; accent-color: #b91c1c; flex: none; }
+.bestel-kopieer-knoppen { display: flex; gap: 10px; flex-wrap: wrap; }
+.bestel-kopieer-knoppen .bewaar-btn { flex: 1 1 180px; }
+.bestel-lijst { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.bestel-groep {
+  background: #fff; border: 2px solid #eadfc0; border-radius: 16px; padding: 14px;
+}
+.bestel-groep.besteld { border-color: #86efac; background: #f0fdf4; }
+.bestel-kop { display: flex; align-items: flex-start; gap: 12px; }
+.bestel-info { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.bestel-totaal { flex: none; font-size: 22px; font-weight: 900; color: #b91c1c; }
+.bestel-rijen { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.bestel-rij {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #fdf6e3; border: 2px solid #eadfc0; border-radius: 12px; padding: 8px 10px;
+}
+.bestel-set { flex: 1 1 200px; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ontvangen-btn {
+  flex: none; background: #fff; border: 2px solid #86efac; color: #166534;
+  border-radius: 12px; padding: 10px 16px; font: inherit; font-weight: 800;
+  font-size: 15px; cursor: pointer; min-height: 44px;
+}
+.ontvangen-btn:active { background: #dcfce7; }
+.besteld-toggle-btn {
+  width: 100%; background: #fff; border: 2px solid #86efac; color: #166534;
+  border-radius: 12px; padding: 12px 16px; font: inherit; font-weight: 900;
+  font-size: 16px; cursor: pointer; min-height: 48px;
+}
+.besteld-toggle-btn:active { background: #f0fdf4; }
+.besteld-toggle-btn.is-besteld { background: #16a34a; border-color: #16a34a; color: #fff; }
 
 @media (min-width: 720px) {
   .kaarten { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
